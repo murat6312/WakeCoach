@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.WakeCoach" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Ring screen is always dark; a dark window theme avoids a white flash before Compose draws. -->
+    <style name="Theme.WakeCoach.Ring" parent="android:Theme.Material.NoActionBar" />
+</resources>

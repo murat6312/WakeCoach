@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WakeCoach</string>
+
+    <!-- Notifications -->
+    <string name="alarm_channel_name">Alarms</string>
+    <string name="alarm_channel_description">Ringing alarms and wake-up missions</string>
+    <string name="ring_notification_title">Wake up!</string>
+    <string name="ring_notification_text">Solve your mission to stop the alarm</string>
+    <string name="missed_alarm_title">Alarm timed out</string>
+    <string name="missed_alarm_text">Your alarm rang for 10 minutes without being solved</string>
+
+    <!-- Ring screen -->
+    <string name="ring_headline">WAKE UP!</string>
+    <string name="test_alarm_label">Test alarm</string>
+    <string name="snooze_button">Snooze (%1$d min)</string>
+    <string name="mission_check">Check</string>
+    <string name="math_progress">Problem %1$d of %2$d</string>
+    <string name="math_wrong_answer">Wrong — try again</string>
+    <string name="memory_round">Round %1$d of %2$d</string>
+    <string name="memory_watch">Memorize the pattern…</string>
+    <string name="memory_repeat">Now tap the highlighted cells</string>
+    <string name="typing_progress">Phrase %1$d of %2$d</string>
+    <string name="typing_mismatch">Not quite — type it exactly</string>
+
+    <!-- Alarm list -->
+    <string name="add_alarm">Add alarm</string>
+    <string name="delete_alarm">Delete alarm</string>
+    <string name="no_alarms_hint">No alarms yet. Tap + to set your first wake-up mission.</string>
+    <string name="one_time">One time</string>
+    <string name="every_day">Every day</string>
+    <string name="reliability_banner">Something may stop your alarm from ringing. Fix it now.</string>
+    <string name="reliability_fix">Fix</string>
+    <string name="reliability_dialog_title">Alarm reliability</string>
+    <string name="reliability_open">Open</string>
+    <string name="close">Close</string>
+
+    <!-- Reliability checks -->
+    <string name="check_notifications">Notifications allowed</string>
+    <string name="check_full_screen">Full-screen alarm allowed</string>
+    <string name="check_exact_alarm">Exact alarms allowed</string>
+    <string name="check_battery">Battery optimization disabled</string>
+    <string name="check_oem_autostart">Manufacturer battery settings</string>
+    <string name="oem_hint">Your phone brand aggressively closes background apps. Please also enable \"Autostart\" and remove battery limits for WakeCoach in your phone settings.</string>
+
+    <!-- Edit screen -->
+    <string name="edit_title_new">New alarm</string>
+    <string name="edit_title_edit">Edit alarm</string>
+    <string name="back">Back</string>
+    <string name="days_section">Repeat</string>
+    <string name="mission_section">Wake-up mission</string>
+    <string name="difficulty_section">Difficulty</string>
+    <string name="sound_section">Sound</string>
+    <string name="options_section">Options</string>
+    <string name="mission_math">Math</string>
+    <string name="mission_memory">Memory</string>
+    <string name="mission_typing">Typing</string>
+    <string name="difficulty_easy">Easy</string>
+    <string name="difficulty_medium">Medium</string>
+    <string name="difficulty_hard">Hard</string>
+    <string name="sound_classic">Classic</string>
+    <string name="sound_hardcore">Hardcore</string>
+    <string name="sound_coach">Coach</string>
+    <string name="preview_sound">Preview sound</string>
+    <string name="label_hint">Label (optional)</string>
+    <string name="max_volume">Ring at maximum volume</string>
+    <string name="vibrate">Vibrate</string>
+    <string name="allow_snooze">Allow snooze</string>
+    <string name="save">Save</string>
+    <string name="alarm_saved_toast">Alarm set — rings in %1$s</string>
+    <string name="duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="duration_minutes">%1$dm</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Your coach doesn\'t accept excuses</string>
+    <string name="onboarding_welcome_body">WakeCoach won\'t stop ringing until you prove you\'re awake. Solve a mission — math, memory, or typing — and start your day on time.</string>
+    <string name="continue_button">Continue</string>
+    <string name="onboarding_checks_title">Make it unstoppable</string>
+    <string name="onboarding_checks_body">For your alarm to always ring, WakeCoach needs a few permissions. Green means ready.</string>
+    <string name="onboarding_test_title">Try it now</string>
+    <string name="onboarding_test_body">Schedule a 15-second test alarm, lock your phone, and see WakeCoach in action.</string>
+    <string name="schedule_test_alarm">Ring a test alarm in 15 seconds</string>
+    <string name="test_alarm_scheduled">Test alarm set — lock your phone!</string>
+    <string name="finish_button">Get started</string>
+
+    <!-- Typing mission phrases (original content — no celebrity quotes) -->
+    <string-array name="motivation_phrases">
+        <item>I am awake and today is mine</item>
+        <item>Discipline beats the snooze button</item>
+        <item>Get up now, thank yourself tonight</item>
+        <item>Strong mornings build strong days</item>
+        <item>No excuses, the day has started</item>
+        <item>One small win: I am out of bed</item>
+    </string-array>
+</resources>

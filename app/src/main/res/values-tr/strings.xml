@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WakeCoach</string>
+
+    <!-- Bildirimler -->
+    <string name="alarm_channel_name">Alarmlar</string>
+    <string name="alarm_channel_description">Çalan alarmlar ve uyanma görevleri</string>
+    <string name="ring_notification_title">Uyan!</string>
+    <string name="ring_notification_text">Alarmı susturmak için görevini çöz</string>
+    <string name="missed_alarm_title">Alarm zaman aşımına uğradı</string>
+    <string name="missed_alarm_text">Alarmın 10 dakika boyunca çözülmeden çaldı</string>
+
+    <!-- Çalma ekranı -->
+    <string name="ring_headline">UYAN!</string>
+    <string name="test_alarm_label">Test alarmı</string>
+    <string name="snooze_button">Ertele (%1$d dk)</string>
+    <string name="mission_check">Kontrol et</string>
+    <string name="math_progress">Soru %1$d / %2$d</string>
+    <string name="math_wrong_answer">Yanlış — tekrar dene</string>
+    <string name="memory_round">Tur %1$d / %2$d</string>
+    <string name="memory_watch">Deseni ezberle…</string>
+    <string name="memory_repeat">Şimdi yanan karelere dokun</string>
+    <string name="typing_progress">Cümle %1$d / %2$d</string>
+    <string name="typing_mismatch">Olmadı — birebir aynısını yaz</string>
+
+    <!-- Alarm listesi -->
+    <string name="add_alarm">Alarm ekle</string>
+    <string name="delete_alarm">Alarmı sil</string>
+    <string name="no_alarms_hint">Henüz alarm yok. İlk uyanma görevini kurmak için + simgesine dokun.</string>
+    <string name="one_time">Tek seferlik</string>
+    <string name="every_day">Her gün</string>
+    <string name="reliability_banner">Bir ayar alarmının çalmasını engelleyebilir. Hemen düzelt.</string>
+    <string name="reliability_fix">Düzelt</string>
+    <string name="reliability_dialog_title">Alarm güvenilirliği</string>
+    <string name="reliability_open">Aç</string>
+    <string name="close">Kapat</string>
+
+    <!-- Güvenilirlik kontrolleri -->
+    <string name="check_notifications">Bildirimlere izin verildi</string>
+    <string name="check_full_screen">Tam ekran alarma izin verildi</string>
+    <string name="check_exact_alarm">Kesin zamanlı alarmlara izin verildi</string>
+    <string name="check_battery">Pil optimizasyonu kapalı</string>
+    <string name="check_oem_autostart">Üretici pil ayarları</string>
+    <string name="oem_hint">Telefon markan arka plan uygulamalarını agresif şekilde kapatıyor. Lütfen telefon ayarlarından WakeCoach için \"Otomatik başlatma\"yı aç ve pil sınırlamalarını kaldır.</string>
+
+    <!-- Düzenleme ekranı -->
+    <string name="edit_title_new">Yeni alarm</string>
+    <string name="edit_title_edit">Alarmı düzenle</string>
+    <string name="back">Geri</string>
+    <string name="days_section">Tekrar</string>
+    <string name="mission_section">Uyanma görevi</string>
+    <string name="difficulty_section">Zorluk</string>
+    <string name="sound_section">Ses</string>
+    <string name="options_section">Seçenekler</string>
+    <string name="mission_math">Matematik</string>
+    <string name="mission_memory">Hafıza</string>
+    <string name="mission_typing">Yazma</string>
+    <string name="difficulty_easy">Kolay</string>
+    <string name="difficulty_medium">Orta</string>
+    <string name="difficulty_hard">Zor</string>
+    <string name="sound_classic">Klasik</string>
+    <string name="sound_hardcore">Sert</string>
+    <string name="sound_coach">Koç</string>
+    <string name="preview_sound">Sesi önizle</string>
+    <string name="label_hint">Etiket (isteğe bağlı)</string>
+    <string name="max_volume">Maksimum sesle çal</string>
+    <string name="vibrate">Titreşim</string>
+    <string name="allow_snooze">Ertelemeye izin ver</string>
+    <string name="save">Kaydet</string>
+    <string name="alarm_saved_toast">Alarm kuruldu — %1$s sonra çalacak</string>
+    <string name="duration_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="duration_minutes">%1$d dk</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Koçun bahane kabul etmez</string>
+    <string name="onboarding_welcome_body">WakeCoach, uyandığını kanıtlayana kadar susmaz. Bir görev çöz — matematik, hafıza veya yazma — ve güne zamanında başla.</string>
+    <string name="continue_button">Devam</string>
+    <string name="onboarding_checks_title">Durdurulamaz yap</string>
+    <string name="onboarding_checks_body">Alarmının her zaman çalabilmesi için WakeCoach\'un birkaç izne ihtiyacı var. Yeşil, hazır demek.</string>
+    <string name="onboarding_test_title">Şimdi dene</string>
+    <string name="onboarding_test_body">15 saniyelik bir test alarmı kur, telefonunu kilitle ve WakeCoach\'u iş başında gör.</string>
+    <string name="schedule_test_alarm">15 saniye sonra test alarmı çal</string>
+    <string name="test_alarm_scheduled">Test alarmı kuruldu — telefonu kilitle!</string>
+    <string name="finish_button">Başla</string>
+
+    <!-- Yazma görevi cümleleri (özgün içerik — ünlü sözü yok) -->
+    <string-array name="motivation_phrases">
+        <item>Uyandım ve bugün benim</item>
+        <item>Disiplin erteleme tuşunu yener</item>
+        <item>Şimdi kalk, akşam kendine teşekkür et</item>
+        <item>Güçlü sabahlar güçlü günler kurar</item>
+        <item>Bahane yok, gün başladı</item>
+        <item>Küçük bir zafer: yataktan çıktım</item>
+    </string-array>
+</resources>
