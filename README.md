@@ -365,6 +365,8 @@ With several devices attached, set `ANDROID_SERIAL` to the one to use. Run them 
 | `AlarmRegistrationTest` | An alarm saved as "on" but missing from the system (as after a force stop) is registered again as soon as the app is opened, at the right time. |
 | `StatusBarTest` | The status bar clock and battery stay readable: dark icons on the light theme, light icons on the dark theme, and before Android 15 a bar color that matches the theme. |
 
+The instrumented tests pass on Android 16 (API 36) and Android 9 (API 28) emulators.
+
 ### Manual test checklist
 
 Before each build that goes to testers, check:
@@ -380,7 +382,9 @@ Before each build that goes to testers, check:
 - [ ] **Reliability banner:** turn off notifications for WakeCoach in system settings. The alarm list shows the warning banner; Fix → Open leads to the right settings screen.
 - [ ] **Locale and time format:** switch the device to Turkish and to 12-hour time; the UI and the alarm list follow.
 
-Last manual run (Android 16 emulator, October 2026): alarms fired at the exact second with the screen off and showed the ring screen; all three missions were solved end to end and stopped the sound; Back was blocked while ringing; rotating mid-mission kept the progress; the reliability checklist refreshed after returning from settings. Reboot, snooze and timeout were not part of this run.
+Last manual run (staging build, December 2026, Android 16 and Android 9 emulators): the onboarding test alarm turned the locked screen on, showed the ring screen over the lock screen with the ringing service in the foreground, and solving the math mission stopped it; after a force stop, opening the app registered the alarm again; on Android 16 a snooze was kept when the app was opened twice and rang again on time; the status bar clock and battery were readable on the light theme; the reliability lines followed the permission state in English and Turkish. Reboot and timeout were not part of this run.
+
+Earlier run (Android 16 emulator, October 2026): alarms fired at the exact second with the screen off and showed the ring screen; all three missions were solved end to end and stopped the sound; Back was blocked while ringing; rotating mid-mission kept the progress; the reliability checklist refreshed after returning from settings. Reboot, snooze and timeout were not part of this run.
 
 ---
 

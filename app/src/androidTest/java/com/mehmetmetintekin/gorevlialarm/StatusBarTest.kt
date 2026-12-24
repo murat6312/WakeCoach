@@ -1,6 +1,7 @@
 package com.mehmetmetintekin.gorevlialarm
 
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
 import androidx.test.core.app.ActivityScenario
@@ -45,7 +46,10 @@ class StatusBarTest {
 
     private fun setNightMode(night: Boolean) {
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        automation.executeShellCommand("cmd uimode night ${if (night) "yes" else "no"}").close()
+        // Read the output to the end: closing it early crashes the test runner on Android 9.
+        ParcelFileDescriptor.AutoCloseInputStream(
+            automation.executeShellCommand("cmd uimode night ${if (night) "yes" else "no"}"),
+        ).use { it.readBytes() }
         Thread.sleep(1_500) // let the configuration change settle before the activity starts
     }
 }
