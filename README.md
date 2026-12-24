@@ -149,7 +149,7 @@ An alarm app is only useful if it rings. These are the mechanisms in the current
 | Audio fallback chain | `AlarmRingService.createPlayer()` | A missing or broken sound. Order: selected pack → device default alarm sound → vibration. Playback errors during the ring switch to vibration, and any failure while preparing the ring falls back to vibration instead of crashing. |
 | Corrupted-store recovery | `AlarmRepository.decodeOrRecover()` | Losing all alarms to a corrupt DataStore entry. If the JSON cannot be decoded, the device-protected mirror is used instead of an empty list. |
 | Background-start fallback | `AlarmReceiver` | The foreground service not being allowed to start (inexact fallback path on API 31–32). The receiver posts a full-screen notification instead, and `RingActivity` starts the service from the foreground. |
-| `ReliabilityChecker` | `reliability/`, onboarding, alarm list | Settings that silently block alarms. Five checks: notifications (including the alarm channel's importance), full-screen intents (API 34+), exact alarms (API 31+), battery optimization, and manufacturer autostart. Each check that is not OK has an "Open" button that goes to the matching system settings screen (on Android 13+, the first tap on the notifications check in onboarding shows the runtime permission prompt instead). |
+| `ReliabilityChecker` | `reliability/`, onboarding, alarm list | Settings that silently block alarms. Five checks: notifications (including the alarm channel's importance), full-screen intents (API 34+), exact alarms (API 31+), battery optimization, and manufacturer autostart. Each line states the current state ("Notifications allowed" or "Notifications not allowed"). Each check that is not OK has an "Open" button that goes to the matching system settings screen (on Android 13+, the first tap on the notifications check in onboarding shows the runtime permission prompt instead). |
 | Onboarding test alarm | `OnboardingScreen`, `AlarmScheduler.scheduleTestAlarm()` | Finding out the setup is broken on the first real morning. A 15-second test alarm runs the full ring flow before the first real alarm. |
 | OEM battery-killer guidance | `ReliabilityChecker` | Manufacturer task killers. On Xiaomi, Huawei, Honor, Oppo, Vivo, OnePlus and Meizu devices the checklist shows manual instructions (enable Autostart, remove battery limits) and opens the app's settings page. |
 | Bounded ringing | `AlarmRingService` | An unattended phone ringing forever. Ringing stops after 10 minutes and the user is told the alarm timed out. |
@@ -231,6 +231,7 @@ WakeCoach/
 │   ├── build.gradle.kts                 App module: SDK levels, dependencies, R8 for release and staging builds
 │   ├── proguard-rules.pro               Keep rules for kotlinx.serialization
 │   ├── src/androidTest/                 Instrumented tests (run on a device or emulator)
+│   ├── src/test/                        Unit tests (run on the computer)
 │   └── src/main/
 │       ├── AndroidManifest.xml          Permissions, Direct Boot aware components, boot receiver
 │       ├── java/com/murratek/wakecoach/
@@ -256,7 +257,7 @@ WakeCoach/
 │       │   ├── reliability/
 │       │   │   └── ReliabilityChecker.kt  Ring preconditions and links to the matching system settings
 │       │   └── ui/
-│       │       ├── CheckLabels.kt       Reliability check to string resource mapping
+│       │       ├── CheckLabels.kt       Reliability check and its state to string resource mapping
 │       │       ├── edit/                AlarmEditScreen.kt: alarm editor and AlarmEditViewModel
 │       │       ├── list/                AlarmListScreen.kt: alarm list, AlarmListViewModel, reliability banner
 │       │       ├── onboarding/          OnboardingScreen.kt: welcome, reliability checklist, test alarm
@@ -344,6 +345,12 @@ To test the shrunk release build on an emulator, build the `staging` variant (`.
 
 ### Automated tests
 
+Unit tests live in `app/src/test` and run on the computer:
+
+```powershell
+.\gradlew.bat testDebugUnitTest
+```
+
 Instrumented tests live in `app/src/androidTest` and run on a connected device or emulator:
 
 ```powershell
@@ -354,6 +361,7 @@ With several devices attached, set `ANDROID_SERIAL` to the one to use. Run them 
 
 | Test | What it checks |
 |---|---|
+| `CheckLabelsTest` (unit) | A reliability check that needs action never shows the same text as when it is fine. |
 | `AlarmRegistrationTest` | An alarm saved as "on" but missing from the system (as after a force stop) is registered again as soon as the app is opened, at the right time. |
 
 ### Manual test checklist

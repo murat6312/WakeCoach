@@ -227,7 +227,7 @@ private fun ReliabilityDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = (if (check.status == CheckStatus.OK) "✅ " else "⚠️ ") +
-                                stringResource(checkLabel(check.id)),
+                                stringResource(checkLabel(check)),
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.bodyMedium,
                         )

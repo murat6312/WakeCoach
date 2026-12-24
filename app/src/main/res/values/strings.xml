@@ -37,9 +37,13 @@
 
     <!-- Reliability checks -->
     <string name="check_notifications">Notifications allowed</string>
+    <string name="check_notifications_off">Notifications not allowed</string>
     <string name="check_full_screen">Full-screen alarm allowed</string>
+    <string name="check_full_screen_off">Full-screen alarm not allowed</string>
     <string name="check_exact_alarm">Exact alarms allowed</string>
+    <string name="check_exact_alarm_off">Exact alarms not allowed</string>
     <string name="check_battery">Battery optimization disabled</string>
+    <string name="check_battery_off">Battery optimization is on</string>
     <string name="check_oem_autostart">Manufacturer battery settings</string>
     <string name="oem_hint">Your phone brand aggressively closes background apps. Please also enable \"Autostart\" and remove battery limits for WakeCoach in your phone settings.</string>
 

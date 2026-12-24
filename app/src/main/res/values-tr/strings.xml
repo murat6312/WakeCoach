@@ -37,9 +37,13 @@
 
     <!-- Güvenilirlik kontrolleri -->
     <string name="check_notifications">Bildirimlere izin verildi</string>
+    <string name="check_notifications_off">Bildirimlere izin yok</string>
     <string name="check_full_screen">Tam ekran alarma izin verildi</string>
+    <string name="check_full_screen_off">Tam ekran alarma izin yok</string>
     <string name="check_exact_alarm">Kesin zamanlı alarmlara izin verildi</string>
+    <string name="check_exact_alarm_off">Kesin zamanlı alarmlara izin yok</string>
     <string name="check_battery">Pil optimizasyonu kapalı</string>
+    <string name="check_battery_off">Pil optimizasyonu açık</string>
     <string name="check_oem_autostart">Üretici pil ayarları</string>
     <string name="oem_hint">Telefon markan arka plan uygulamalarını agresif şekilde kapatıyor. Lütfen telefon ayarlarından WakeCoach için \"Otomatik başlatma\"yı aç ve pil sınırlamalarını kaldır.</string>
 

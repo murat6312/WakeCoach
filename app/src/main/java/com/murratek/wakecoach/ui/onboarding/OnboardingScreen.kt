@@ -140,7 +140,7 @@ private fun ChecksStep(onContinue: () -> Unit) {
                     CheckStatus.OK -> "✅ "
                     CheckStatus.ACTION_NEEDED -> "⚠️ "
                     CheckStatus.MANUAL_CHECK -> "ℹ️ "
-                } + stringResource(checkLabel(check.id)),
+                } + stringResource(checkLabel(check)),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
             )
