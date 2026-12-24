@@ -269,7 +269,9 @@ WakeCoach/
 │           ├── values/                  English strings, typing phrases, themes, launcher background color
 │           ├── values-tr/               Turkish strings and typing phrases
 │           └── values-night/            Dark window theme
-├── docs/screenshots/                    Screenshots used in this README
+├── docs/
+│   ├── SES-DENEMESI.md                  Coach voice trial (Turkish): ten lines, recording and listening guide, draft voice releases
+│   └── screenshots/                     Screenshots used in this README
 ├── gradle/
 │   ├── libs.versions.toml               Version catalog
 │   └── wrapper/                         Gradle wrapper (Gradle 8.14)
@@ -409,7 +411,7 @@ Not requested: internet, location, camera, microphone, contacts, storage.
 
 ## Roadmap
 
-- **Recorded coach voice packs:** the Coach pack becomes real voice lines recorded by original voice talent or produced with commercially licensed TTS. No celebrity audio or speeches.
+- **Recorded coach voice packs:** the Coach pack becomes real voice lines recorded by original voice talent or produced with commercially licensed TTS. No celebrity audio or speeches. The first step is a cheap trial: ten Turkish lines read by a volunteer and played to five people one by one. Unless at least three of them find it funny and say it would get them out of bed, the project stops. The lines, the recording and listening guide, the exact pass rule and draft voice releases are in [docs/SES-DENEMESI.md](docs/SES-DENEMESI.md) (Turkish).
 - **Subscription:** RevenueCat behind `PremiumGate`. The gate already exists, with `EXTRA_VOICE_PACKS` and `MULTI_MISSION` as premium features, but `isLocked()` currently returns `false` for everything and no screen uses it yet.
 - **Google Play closed testing**, then a production release.
 - **iOS version later**, built natively on Apple's AlarmKit. On iOS the system Stop button cannot be fully blocked, so the "solve to stop" mechanic will be an approximation there.
