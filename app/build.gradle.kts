@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "com.murratek.wakecoach"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.murratek.wakecoach"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
 
@@ -27,6 +27,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        // The release build (R8 on, not debuggable) signed with the local debug key, so the
+        // shrunk app can be installed and tested on emulators. Never upload it to a store.
+        create("staging") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {

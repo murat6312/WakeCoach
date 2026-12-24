@@ -228,7 +228,7 @@ flowchart TB
 ```
 WakeCoach/
 ├── app/
-│   ├── build.gradle.kts                 App module: SDK levels, dependencies, R8 for release builds
+│   ├── build.gradle.kts                 App module: SDK levels, dependencies, R8 for release and staging builds
 │   ├── proguard-rules.pro               Keep rules for kotlinx.serialization
 │   ├── src/androidTest/                 Instrumented tests (run on a device or emulator)
 │   └── src/main/
@@ -286,14 +286,15 @@ WakeCoach/
 | Area | Choice and version |
 |---|---|
 | Language | Kotlin 2.0.21 (JVM target 11) |
-| Build | Android Gradle Plugin 8.9.1, Gradle 8.14 (wrapper), version catalog |
-| Android SDK | `minSdk` 26 (Android 8.0), `targetSdk` 35, `compileSdk` 35 |
+| Build | Android Gradle Plugin 8.13.2, Gradle 8.14 (wrapper), version catalog |
+| Android SDK | `minSdk` 26 (Android 8.0), `targetSdk` 36, `compileSdk` 36 |
 | UI | Jetpack Compose (BOM 2024.09.00), Material 3 |
 | Navigation | Navigation Compose 2.8.5 |
 | Architecture | AndroidX Lifecycle / ViewModel 2.8.7, Activity Compose 1.9.3, Core KTX 1.15.0 |
 | Persistence | DataStore Preferences 1.1.1 |
 | Serialization | kotlinx.serialization JSON 1.7.3 |
 | Release build | R8 code shrinking and resource shrinking enabled |
+| Tests | JUnit 4, AndroidX Test (ext-junit 1.2.1, runner 1.6.2) |
 
 No third-party SDKs: no analytics, ads or crash reporting.
 
@@ -303,7 +304,7 @@ No third-party SDKs: no analytics, ads or crash reporting.
 
 ### Prerequisites
 
-- **Android Studio** (a recent release that supports AGP 8.9) with Android SDK Platform 35 installed.
+- **Android Studio** (a recent release that supports AGP 8.13) with Android SDK Platform 36 installed.
 - **JDK 17 or newer.** The JetBrains Runtime (JBR) bundled with Android Studio works.
 - A device or emulator running **Android 8.0 (API 26) or newer**. A physical phone with a screen lock is best for testing the lock-screen and Direct Boot behavior.
 
@@ -338,6 +339,8 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 No release signing configuration is committed; release builds must be signed locally.
+
+To test the shrunk release build on an emulator, build the `staging` variant (`.\gradlew.bat assembleStaging` or `installStaging`). It is the release build (R8 on, not debuggable) signed with the local debug key, and is never uploaded to a store. The APK is written to `app/build/outputs/apk/staging/app-staging.apk`.
 
 ### Automated tests
 
