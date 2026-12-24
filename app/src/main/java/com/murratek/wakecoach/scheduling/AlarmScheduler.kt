@@ -27,15 +27,23 @@ class AlarmScheduler(private val context: Context) {
             cancel(alarm.id)
             return
         }
+        register(alarm)
+    }
+
+    /**
+     * Registers every enabled alarm again. Safe to call any time: a registration replaces
+     * the existing one for the same alarm, and pending snoozes are left alone.
+     */
+    fun scheduleAll(alarms: List<Alarm>) {
+        alarms.filter { it.enabled }.forEach(::register)
+    }
+
+    private fun register(alarm: Alarm) {
         val triggerAtMillis = alarm.nextTriggerAt()
             .atZone(ZoneId.systemDefault())
             .toInstant()
             .toEpochMilli()
         scheduleAt(alarm.id, triggerAtMillis, requestCode = alarm.id)
-    }
-
-    fun scheduleAll(alarms: List<Alarm>) {
-        alarms.filter { it.enabled }.forEach(::schedule)
     }
 
     fun scheduleSnooze(alarmId: Int) {

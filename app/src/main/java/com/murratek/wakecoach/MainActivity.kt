@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -15,6 +16,7 @@ import com.murratek.wakecoach.ui.edit.AlarmEditScreen
 import com.murratek.wakecoach.ui.list.AlarmListScreen
 import com.murratek.wakecoach.ui.onboarding.OnboardingScreen
 import com.murratek.wakecoach.ui.theme.WakeCoachTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -31,6 +33,17 @@ class MainActivity : ComponentActivity() {
                     true -> WakeCoachNavHost(container)
                 }
             }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // The list shows saved state, but the system can drop registrations behind our back
+        // (force stop, OEM "deep sleep" lists, a backup restored onto a new phone). Every
+        // time the app comes to the front, make sure each alarm shown as "on" really is set.
+        val container = WakeCoachApp.container(this)
+        lifecycleScope.launch {
+            container.alarmScheduler.scheduleAll(container.alarmRepository.getAlarms())
         }
     }
 }

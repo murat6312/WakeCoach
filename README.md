@@ -143,7 +143,8 @@ An alarm app is only useful if it rings. These are the mechanisms in the current
 | Full-screen intent + `showWhenLocked` / `turnScreenOn` | `AlarmRingService`, `RingActivity` | The ring screen not appearing on a locked or sleeping phone. The service also attempts a direct activity start, which covers the case where the phone is unlocked and in use. |
 | `START_REDELIVER_INTENT` | `AlarmRingService` | The process being killed mid-ring. The system restarts the service with the original alarm id and ringing resumes. Repeated starts for the alarm that is already ringing do not restart the audio. |
 | Direct Boot support | `BootReceiver`, `DirectBootCache`, `directBootAware` components | A reboot overnight. `LOCKED_BOOT_COMPLETED` re-registers alarms from a copy in device-protected storage (`DirectBootCache`), so they ring on the lock screen before the first unlock. |
-| Rescheduling on system events | `BootReceiver` | Lost or shifted alarms. All enabled alarms are re-registered on `BOOT_COMPLETED`, `LOCKED_BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, `TIMEZONE_CHANGED` and `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`. |
+| Rescheduling on system events | `BootReceiver` | Lost or shifted alarms. All enabled alarms are re-registered on `BOOT_COMPLETED`, `LOCKED_BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, `TIMEZONE_CHANGED` and `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`. Re-registering leaves a pending snooze in place. |
+| Re-registration on app open | `MainActivity.onStart()`, `AlarmScheduler.scheduleAll()` | An alarm that shows as "on" but is no longer registered with the system: after a force stop, an OEM "deep sleep" list, or a backup restored onto a new phone. Every time the app comes to the front, all enabled alarms are registered again. |
 | State advanced at fire time | `AlarmRingService` | Stale data if the app is killed during the ring. Repeating alarms are rescheduled and one-time alarms disabled before playback starts; the step is idempotent on redelivery. |
 | Audio fallback chain | `AlarmRingService.createPlayer()` | A missing or broken sound. Order: selected pack → device default alarm sound → vibration. Playback errors during the ring switch to vibration, and any failure while preparing the ring falls back to vibration instead of crashing. |
 | Corrupted-store recovery | `AlarmRepository.decodeOrRecover()` | Losing all alarms to a corrupt DataStore entry. If the JSON cannot be decoded, the device-protected mirror is used instead of an empty list. |
@@ -153,7 +154,7 @@ An alarm app is only useful if it rings. These are the mechanisms in the current
 | OEM battery-killer guidance | `ReliabilityChecker` | Manufacturer task killers. On Xiaomi, Huawei, Honor, Oppo, Vivo, OnePlus and Meizu devices the checklist shows manual instructions (enable Autostart, remove battery limits) and opens the app's settings page. |
 | Bounded ringing | `AlarmRingService` | An unattended phone ringing forever. Ringing stops after 10 minutes and the user is told the alarm timed out. |
 
-Known platform limit: **Force stop** in system settings (or uninstalling) cancels all of an app's alarms. This applies to every Android alarm app and cannot be prevented.
+Known platform limit: **Force stop** in system settings cancels all of an app's alarms. This applies to every Android alarm app and cannot be prevented. WakeCoach registers them again the next time it is opened; until then they will not ring.
 
 ---
 
@@ -229,11 +230,12 @@ WakeCoach/
 ├── app/
 │   ├── build.gradle.kts                 App module: SDK levels, dependencies, R8 for release builds
 │   ├── proguard-rules.pro               Keep rules for kotlinx.serialization
+│   ├── src/androidTest/                 Instrumented tests (run on a device or emulator)
 │   └── src/main/
 │       ├── AndroidManifest.xml          Permissions, Direct Boot aware components, boot receiver
 │       ├── java/com/murratek/wakecoach/
 │       │   ├── WakeCoachApp.kt          Application class, AppContainer, alarm notification channel
-│       │   ├── MainActivity.kt          Onboarding gate and Navigation Compose host (list, edit)
+│       │   ├── MainActivity.kt          Onboarding gate, Navigation Compose host (list, edit), re-registers alarms on open
 │       │   ├── data/
 │       │   │   ├── Alarm.kt             Alarm model (@Serializable), enums, next-trigger calculation
 │       │   │   ├── AlarmRepository.kt   DataStore persistence, write-through mirror, corrupt-store recovery
@@ -337,13 +339,28 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 No release signing configuration is committed; release builds must be signed locally.
 
+### Automated tests
+
+Instrumented tests live in `app/src/androidTest` and run on a connected device or emulator:
+
+```powershell
+.\gradlew.bat connectedDebugAndroidTest
+```
+
+With several devices attached, set `ANDROID_SERIAL` to the one to use. Run them on an emulator, not on a phone you use: the tests add and remove an alarm in the app's own data.
+
+| Test | What it checks |
+|---|---|
+| `AlarmRegistrationTest` | An alarm saved as "on" but missing from the system (as after a force stop) is registered again as soon as the app is opened, at the right time. |
+
 ### Manual test checklist
 
-There are no automated tests yet. Before each build that goes to testers, check:
+Before each build that goes to testers, check:
 
 - [ ] **Onboarding test alarm:** go through onboarding, tap "Ring a test alarm in 15 seconds" and lock the phone. The screen should turn on and show the ring screen over the lock screen (Math, Medium: 2 problems), with sound at maximum alarm volume and vibration. Solving the mission stops everything.
 - [ ] **Locked screen:** set an alarm 2 minutes ahead, lock the phone and let the screen turn off. The ring screen must appear. Back does nothing; after pressing Home the sound keeps playing and the ongoing notification reopens the ring screen.
 - [ ] **App killed:** schedule an alarm, then swipe WakeCoach away from Recents. The alarm must still ring.
+- [ ] **Force stop:** schedule an alarm, force-stop WakeCoach in system settings (`adb shell am force-stop <package>`), then open the app again. `adb shell dumpsys alarm` lists the alarm again.
 - [ ] **Reboot:** schedule an alarm a few minutes ahead, reboot (`adb reboot`) and do **not** unlock. The alarm must ring on the lock screen before the first unlock. `adb shell dumpsys alarm | grep -i wakecoach` shows the re-registered alarm.
 - [ ] **Rotation mid-mission:** on Medium or Hard, finish one math problem, memory round or phrase, then rotate the phone. Progress must be kept (the memory pattern is shown again).
 - [ ] **Snooze:** enable "Allow snooze", let the alarm ring, tap Snooze. It must ring again about 5 minutes later.
@@ -381,7 +398,7 @@ Not requested: internet, location, camera, microphone, contacts, storage.
 - **Google Play closed testing**, then a production release.
 - **iOS version later**, built natively on Apple's AlarmKit. On iOS the system Stop button cannot be fully blocked, so the "solve to stop" mechanic will be an approximation there.
 
-Current limitations: Android only, the Coach sound pack is a placeholder tone, no automated tests, no paywall.
+Current limitations: Android only, the Coach sound pack is a placeholder tone, few automated tests, no paywall.
 
 Product and market background: [Market research (Turkish)](MARKET-RESEARCH.md), written under the earlier working title "DefinitelyWakeUp".
 
