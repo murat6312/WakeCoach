@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.murratek.wakecoach"
+    namespace = "com.mehmetmetintekin.gorevlialarm"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.murratek.wakecoach"
+        applicationId = "com.mehmetmetintekin.gorevlialarm"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

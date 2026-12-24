@@ -234,7 +234,7 @@ WakeCoach/
 │   ├── src/test/                        Unit tests (run on the computer)
 │   └── src/main/
 │       ├── AndroidManifest.xml          Permissions, Direct Boot aware components, boot receiver
-│       ├── java/com/murratek/wakecoach/
+│       ├── java/com/mehmetmetintekin/gorevlialarm/
 │       │   ├── WakeCoachApp.kt          Application class, AppContainer, alarm notification channel
 │       │   ├── MainActivity.kt          Onboarding gate, Navigation Compose host (list, edit), re-registers alarms on open
 │       │   ├── data/
@@ -372,8 +372,8 @@ Before each build that goes to testers, check:
 - [ ] **Onboarding test alarm:** go through onboarding, tap "Ring a test alarm in 15 seconds" and lock the phone. The screen should turn on and show the ring screen over the lock screen (Math, Medium: 2 problems), with sound at maximum alarm volume and vibration. Solving the mission stops everything.
 - [ ] **Locked screen:** set an alarm 2 minutes ahead, lock the phone and let the screen turn off. The ring screen must appear. Back does nothing; after pressing Home the sound keeps playing and the ongoing notification reopens the ring screen.
 - [ ] **App killed:** schedule an alarm, then swipe WakeCoach away from Recents. The alarm must still ring.
-- [ ] **Force stop:** schedule an alarm, force-stop WakeCoach in system settings (`adb shell am force-stop <package>`), then open the app again. `adb shell dumpsys alarm` lists the alarm again.
-- [ ] **Reboot:** schedule an alarm a few minutes ahead, reboot (`adb reboot`) and do **not** unlock. The alarm must ring on the lock screen before the first unlock. `adb shell dumpsys alarm | grep -i wakecoach` shows the re-registered alarm.
+- [ ] **Force stop:** schedule an alarm, force-stop WakeCoach in system settings (`adb shell am force-stop com.mehmetmetintekin.gorevlialarm`), then open the app again. `adb shell dumpsys alarm | grep -i gorevlialarm` lists the alarm again.
+- [ ] **Reboot:** schedule an alarm a few minutes ahead, reboot (`adb reboot`) and do **not** unlock. The alarm must ring on the lock screen before the first unlock. `adb shell dumpsys alarm | grep -i gorevlialarm` shows the re-registered alarm.
 - [ ] **Rotation mid-mission:** on Medium or Hard, finish one math problem, memory round or phrase, then rotate the phone. Progress must be kept (the memory pattern is shown again).
 - [ ] **Snooze:** enable "Allow snooze", let the alarm ring, tap Snooze. It must ring again about 5 minutes later.
 - [ ] **Timeout:** leave a ringing alarm alone for 10 minutes. It stops and an "Alarm timed out" notification appears.

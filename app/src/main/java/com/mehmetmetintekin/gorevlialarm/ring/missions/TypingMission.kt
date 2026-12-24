@@ -1,0 +1,95 @@
+package com.mehmetmetintekin.gorevlialarm.ring.missions
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.mehmetmetintekin.gorevlialarm.R
+import com.mehmetmetintekin.gorevlialarm.data.Difficulty
+import kotlin.random.Random
+
+private fun requiredPhrases(difficulty: Difficulty): Int = when (difficulty) {
+    Difficulty.EASY -> 1
+    Difficulty.MEDIUM -> 2
+    Difficulty.HARD -> 3
+}
+
+private fun normalize(text: String): String =
+    text.trim().replace(Regex("\\s+"), " ").lowercase()
+
+@Composable
+fun TypingMission(alarmKey: Int, difficulty: Difficulty, onSuccess: () -> Unit) {
+    val allPhrases = stringArrayResource(R.array.motivation_phrases)
+    // Seed + index survive rotation/process death; the phrase order re-derives from the seed.
+    val seed = rememberSaveable(alarmKey) { Random.nextLong() }
+    val phrases = remember(seed) {
+        allPhrases.toList().shuffled(Random(seed)).take(requiredPhrases(difficulty))
+    }
+    var index by rememberSaveable(alarmKey) { mutableIntStateOf(0) }
+    var input by rememberSaveable(alarmKey) { mutableStateOf("") }
+    var isError by rememberSaveable(alarmKey) { mutableStateOf(false) }
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = stringResource(R.string.typing_progress, index + 1, phrases.size),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = "“${phrases[index]}”",
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(20.dp))
+        OutlinedTextField(
+            value = input,
+            onValueChange = {
+                input = it
+                isError = false
+            },
+            isError = isError,
+            supportingText = if (isError) {
+                { Text(stringResource(R.string.typing_mismatch)) }
+            } else {
+                null
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = {
+                if (normalize(input) == normalize(phrases[index])) {
+                    if (index + 1 >= phrases.size) {
+                        onSuccess()
+                    } else {
+                        index += 1
+                        input = ""
+                    }
+                } else {
+                    isError = true
+                }
+            },
+            enabled = input.isNotBlank(),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.mission_check))
+        }
+    }
+}
