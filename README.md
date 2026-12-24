@@ -363,6 +363,7 @@ With several devices attached, set `ANDROID_SERIAL` to the one to use. Run them 
 |---|---|
 | `CheckLabelsTest` (unit) | A reliability check that needs action never shows the same text as when it is fine. |
 | `AlarmRegistrationTest` | An alarm saved as "on" but missing from the system (as after a force stop) is registered again as soon as the app is opened, at the right time. |
+| `StatusBarTest` | The status bar clock and battery stay readable: dark icons on the light theme, light icons on the dark theme, and before Android 15 a bar color that matches the theme. |
 
 ### Manual test checklist
 

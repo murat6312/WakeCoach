@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.WakeCoach" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.WakeCoach" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Dark clock and battery icons on the light app background. From Android 15 the
+             bar is transparent and only the icon color applies. -->
+        <item name="android:statusBarColor">@color/day_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
     <!-- Ring screen is always dark; a dark window theme avoids a white flash before Compose draws. -->
     <style name="Theme.WakeCoach.Ring" parent="android:Theme.Material.NoActionBar" />
 </resources>
