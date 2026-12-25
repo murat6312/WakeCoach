@@ -17,6 +17,7 @@ import com.mehmetmetintekin.gorevlialarm.data.Evening
 import com.mehmetmetintekin.gorevlialarm.data.KeyValue
 import com.mehmetmetintekin.gorevlialarm.ui.durationText
 import com.mehmetmetintekin.gorevlialarm.ui.timeText
+import java.time.LocalTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
@@ -30,10 +31,11 @@ const val PATIENCE = 3
 
 /**
  * What to say the evening before an alarm, if anything. An empty battery comes first: it is the
- * one thing that keeps the alarm from ringing.
+ * one thing that keeps the alarm from ringing. But it is no reason to make a sound at five in the
+ * morning, which is the "evening" of an alarm in the early afternoon.
  */
-fun eveningNotice(settings: Evening, battery: Int, charging: Boolean, ignored: Int): EveningNotice? = when {
-    settings.batteryWarning && battery in 0..20 && !charging -> EveningNotice.BATTERY
+fun eveningNotice(settings: Evening, battery: Int, charging: Boolean, ignored: Int, hour: Int): EveningNotice? = when {
+    settings.batteryWarning && battery in 0..20 && !charging && hour !in 3..16 -> EveningNotice.BATTERY
     !settings.reminder || ignored >= PATIENCE -> null
     ignored == PATIENCE - 1 -> EveningNotice.LAST_BEDTIME
     else -> EveningNotice.BEDTIME
@@ -87,7 +89,7 @@ class EveningNotices(
             val battery = if (level < 0) 100 else level * 100 / scale
             val charging = (status?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
             val ignored = state.get(KEY_IGNORED)?.toIntOrNull() ?: 0
-            val notice = eveningNotice(settings, battery, charging, ignored) ?: return@launch
+            val notice = eveningNotice(settings, battery, charging, ignored, LocalTime.now().hour) ?: return@launch
             if (notice != EveningNotice.BATTERY) state.put(KEY_IGNORED, (ignored + 1).toString())
             show(notice, next, battery, left)
         }.invokeOnCompletion { done() }

@@ -2,6 +2,8 @@ package com.mehmetmetintekin.gorevlialarm
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -54,11 +56,12 @@ class MainActivity : ComponentActivity() {
             // No half-finished alarm can be open now, so every sound in use is known.
             lifecycleScope.launch { container.cleanSounds() }
         }
+        keepStartScreen { container.theme.value == null || container.onboardingDone.value == null }
         setContent {
-            val theme by container.prefs.theme.collectAsState(initial = null)
-            val onboardingDone by container.prefs.onboardingCompleted.collectAsState(initial = null)
+            val theme by container.theme.collectAsState()
+            val onboardingDone by container.onboardingDone.collectAsState()
             val dark = when (theme) {
-                null -> return@setContent // DataStore loading; instant in practice
+                null -> return@setContent // still being read, see keepStartScreen
                 ThemeChoice.SYSTEM -> isSystemInDarkTheme()
                 ThemeChoice.LIGHT -> false
                 ThemeChoice.DARK -> true
@@ -77,6 +80,18 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /** As long as nothing is drawn, the system leaves the start screen up instead of an empty page. */
+    private fun keepStartScreen(needed: () -> Boolean) {
+        val content = findViewById<View>(android.R.id.content)
+        content.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (needed()) return false
+                content.viewTreeObserver.removeOnPreDrawListener(this)
+                return true
+            }
+        })
     }
 
     override fun onNewIntent(intent: Intent) {

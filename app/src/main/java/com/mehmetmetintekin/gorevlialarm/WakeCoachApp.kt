@@ -22,7 +22,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 
 class AppContainer(private val context: Context) {
@@ -33,7 +35,13 @@ class AppContainer(private val context: Context) {
     val prefs = AppPrefs(context)
     val sounds = SoundLibrary(context)
     val premiumGate = PremiumGate(prefs)
-    val evening = EveningNotices(context, engine, prefs, engineState, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val evening = EveningNotices(context, engine, prefs, engineState, scope)
+
+    /** Kept here, so that turning the phone does not mean reading them again. Null until read. */
+    val theme = prefs.theme.stateIn(scope, SharingStarted.Lazily, null)
+    val onboardingDone = prefs.onboardingCompleted.stateIn(scope, SharingStarted.Lazily, null)
 
     /** Shared by the ring screen and the ringing service, which live in the same process. */
     val ringScreenOpen = MutableStateFlow(false)

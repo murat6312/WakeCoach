@@ -222,7 +222,11 @@ private fun Stage(mood: CoachMood, line: String, step: Int, button: String, onBu
         if (wide) {
             Row {
                 coach(Modifier.weight(.8f).fillMaxHeight().windowInsetsPadding(safe.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)))
-                sheet(Modifier.weight(1f).fillMaxHeight(), RoundedCornerShape(topStart = 36.dp, bottomStart = 36.dp), safe.only(WindowInsetsSides.Vertical + WindowInsetsSides.End))
+                sheet(
+                    Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(safe.only(WindowInsetsSides.Top)),
+                    RoundedCornerShape(topStart = 36.dp, bottomStart = 36.dp),
+                    safe.only(WindowInsetsSides.Bottom + WindowInsetsSides.End),
+                )
             }
         } else {
             Column {

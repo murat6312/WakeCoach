@@ -1,5 +1,8 @@
 package com.mehmetmetintekin.gorevlialarm.ring
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -81,8 +84,10 @@ fun EmergencyStop(onBusy: () -> Unit, onStop: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         if (holding) {
+            // One step a second, drawn as one even movement.
+            val done by animateFloatAsState((HOLD_SECONDS - left + 1f) / HOLD_SECONDS, tween(1_000, easing = LinearEasing), label = "hold")
             LinearProgressIndicator(
-                progress = { 1f - left / HOLD_SECONDS.toFloat() },
+                progress = { done },
                 modifier = Modifier.padding(top = 8.dp).fillMaxWidth(),
             )
         }

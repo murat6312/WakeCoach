@@ -203,6 +203,7 @@ fun Choice(
         Text(
             text, color = front, style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
             textAlign = TextAlign.Center, maxLines = 1,
+            softWrap = false, // so that the row, not the word, is broken when the text is large
             modifier = if (description == null) Modifier else Modifier.clearAndSetSemantics { contentDescription = description },
         )
     }

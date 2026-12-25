@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -52,6 +53,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtMost
@@ -119,28 +121,36 @@ fun RingScreen(
         // Measured without the keyboard, so opening it never flips the layout.
         val wide = maxWidth > maxHeight
         val low = maxHeight < 480.dp
-        val gridSide = if (wide) (maxHeight - 120.dp).coerceAtMost(maxWidth / 2 - 48.dp) else (maxHeight * .42f).coerceAtMost(maxWidth - 48.dp)
+        // What stands above and below the squares needs its room: they must all be in view at once.
+        val gridSide = if (wide) (maxHeight - if (low) 180.dp else 260.dp).coerceAtMost(maxWidth / 2 - 48.dp) else (maxHeight * .42f).coerceAtMost(maxWidth - 48.dp)
         val screen = WindowInsets.systemBars.union(WindowInsets.displayCutout)
 
+        val snooze = @Composable {
+            TextButton(onSnooze, Modifier.padding(top = 4.dp).heightIn(min = 48.dp)) {
+                val left = alarm.snoozeLimit - session.snoozed
+                Text(
+                    if (alarm.snoozeLimit == 0) stringResource(R.string.snooze_button, alarm.snoozeMinutes)
+                    else pluralStringResource(R.plurals.snooze_button_left, left, alarm.snoozeMinutes, left),
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
         val mission = @Composable {
             Mission(
                 alarm, gridSide.coerceAtMost(420.dp), low, onSolved,
                 onAnswer = { right -> answer = Answer(right, System.nanoTime()) },
                 onBusy = busy,
             )
-            if (canSnooze) {
-                TextButton(onSnooze, Modifier.padding(top = 4.dp).heightIn(min = 48.dp)) {
-                    val left = alarm.snoozeLimit - session.snoozed
-                    Text(
-                        if (alarm.snoozeLimit == 0) stringResource(R.string.snooze_button, alarm.snoozeMinutes)
-                        else pluralStringResource(R.plurals.snooze_button_left, left, alarm.snoozeMinutes, left)
-                    )
-                }
-            }
+            if (canSnooze && !low) snooze()
         }
         val wayOut = @Composable {
             if (trial) QuietButton(stringResource(R.string.end_trial), onEmergencyStop, Modifier.widthIn(max = 480.dp))
-            else EmergencyStop(busy, onEmergencyStop)
+            else if (canSnooze && low) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f), Alignment.Center) { snooze() }
+                    Box(Modifier.weight(1f), Alignment.Center) { EmergencyStop(busy, onEmergencyStop) }
+                }
+            } else EmergencyStop(busy, onEmergencyStop)
         }
 
         if (wide) {
@@ -150,14 +160,18 @@ fun RingScreen(
                 }
                 Sheet(
                     RoundedCornerShape(topStart = 36.dp, bottomStart = 36.dp),
-                    Modifier.weight(1f).fillMaxHeight(),
-                    Modifier.windowInsetsPadding(screen.only(WindowInsetsSides.Vertical + WindowInsetsSides.End)).fillMaxHeight(),
+                    // Below the status bar, whose light icons need the night behind them.
+                    Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(screen.only(WindowInsetsSides.Top)),
+                    Modifier.windowInsetsPadding(screen.only(WindowInsetsSides.Bottom + WindowInsetsSides.End)).fillMaxHeight(),
                     // A low window has no room for the keyboard and the emergency stop at once.
                     keyboardBelow = low, mission, wayOut,
                 )
             }
         } else {
-            val tallest = maxHeight - 96.dp
+            // The sheet ends below the status bar, also when the keyboard pushes it up.
+            val density = LocalDensity.current
+            val taken = with(density) { (screen.getTop(density) + WindowInsets.ime.getBottom(density)).toDp() }
+            val tallest = maxHeight - maxOf(96.dp, taken)
             Column(if (low) Modifier.fillMaxSize() else Modifier.fillMaxSize().imePadding()) {
                 Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(screen.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
                     CoachStage(alarm, trial, mood, line)
@@ -179,7 +193,7 @@ private fun Sheet(
     shape: RoundedCornerShape,
     modifier: Modifier,
     inside: Modifier,
-    keyboardBelow: Boolean,
+    keyboardBelow: Boolean, // the window is low
     mission: @Composable () -> Unit,
     wayOut: @Composable () -> Unit,
 ) {
@@ -194,7 +208,7 @@ private fun Sheet(
                 contentAlignment = Alignment.Center,
             ) {
                 Column(
-                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 20.dp),
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = if (keyboardBelow) 10.dp else 20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) { mission() }
             }
@@ -222,6 +236,10 @@ private fun CoachStage(alarm: Alarm, trial: Boolean, mood: CoachMood, line: Stri
                     Modifier.padding(top = 8.dp).widthIn(max = 460.dp).fillMaxWidth(),
                     if (full) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
                 )
+                Coach(mood, CoachLook.ON_NIGHT, Modifier.weight(1f).widthIn(max = 420.dp).padding(top = 4.dp))
+            } else if (!besideClock && height >= 64.dp * text + 100.dp) {
+                // Too narrow for both side by side, too low for the bubble: the face says enough.
+                Clock(alarm, trial, MaterialTheme.typography.displaySmall)
                 Coach(mood, CoachLook.ON_NIGHT, Modifier.weight(1f).widthIn(max = 420.dp).padding(top = 4.dp))
             } else {
                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {

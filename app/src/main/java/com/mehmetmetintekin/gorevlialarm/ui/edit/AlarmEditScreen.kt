@@ -15,11 +15,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -268,24 +265,15 @@ private fun Days(chosen: Set<Int>, onChange: (Set<Int>) -> Unit) = Group(stringR
 
 @Composable
 private fun MissionChoice(draft: Alarm, onChange: (Alarm) -> Unit) = Group(stringResource(R.string.mission_section)) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).selectableGroup().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        for (mission in MissionType.entries) {
-            val selected = draft.mission == mission
-            val colors = MaterialTheme.colorScheme
-            val back by animateColorAsState(if (selected) colors.primary else colors.secondaryContainer, label = "mission")
-            val front by animateColorAsState(if (selected) colors.onPrimary else colors.onSecondaryContainer, label = "mission")
-            Column(
-                Modifier.weight(1f).fillMaxHeight().clip(MaterialTheme.shapes.medium).background(back)
-                    .selectable(selected, role = Role.RadioButton) { onChange(draft.copy(mission = mission)) }
-                    .padding(horizontal = 4.dp, vertical = 14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-            ) {
-                Icon(painterResource(missionIcon(mission)), null, Modifier.size(30.dp), tint = front)
-                Text(stringResource(missionName(mission)), color = front, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
-            }
+    val choose = { mission: MissionType -> onChange(draft.copy(mission = mission)) }
+    val group = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).selectableGroup()
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(group, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (mission in MissionType.entries) MissionCard(mission, draft.mission == mission, wide = true, Modifier.fillMaxWidth(), choose)
+        }
+    } else {
+        Row(group, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (mission in MissionType.entries) MissionCard(mission, draft.mission == mission, wide = false, Modifier.weight(1f), choose)
         }
     }
     ChoiceRow(Difficulty.entries, draft.difficulty, { stringResource(difficultyName(it)) }) { onChange(draft.copy(difficulty = it)) }
@@ -293,6 +281,23 @@ private fun MissionChoice(draft: Alarm, onChange: (Alarm) -> Unit) = Group(strin
         stringArrayResource(missionNotes(draft.mission))[draft.difficulty.ordinal], Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+@Composable
+private fun MissionCard(mission: MissionType, selected: Boolean, wide: Boolean, modifier: Modifier, onChoose: (MissionType) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val back by animateColorAsState(if (selected) colors.primary else colors.secondaryContainer, label = "mission")
+    val front by animateColorAsState(if (selected) colors.onPrimary else colors.onSecondaryContainer, label = "mission")
+    val card = modifier.clip(MaterialTheme.shapes.medium).background(back)
+        .selectable(selected, role = Role.RadioButton) { onChoose(mission) }
+        .padding(horizontal = if (wide) 18.dp else 4.dp, vertical = 14.dp)
+    val picture = @Composable { Icon(painterResource(missionIcon(mission)), null, Modifier.size(30.dp), tint = front) }
+    val name = @Composable { Text(stringResource(missionName(mission)), color = front, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false) }
+    if (wide) {
+        Row(card, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { picture(); name() }
+    } else {
+        Column(card, horizontalAlignment = Alignment.CenterHorizontally) { picture(); name() }
+    }
 }
 
 private fun missionIcon(mission: MissionType) = when (mission) {
