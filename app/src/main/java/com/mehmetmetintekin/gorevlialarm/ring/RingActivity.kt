@@ -1,5 +1,6 @@
 package com.mehmetmetintekin.gorevlialarm.ring
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -99,6 +100,7 @@ class RingActivity : ComponentActivity() {
     }
 
     /** With "ring at maximum volume" the side keys do nothing at all, not even to the media volume. */
+    @SuppressLint("RestrictedApi") // Public in Activity; lint mistakes it for androidx's own copy.
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode in VOLUME_KEYS) {
             val alarm = container.engine.session.value?.let { container.alarmFor(it.alarmId) }
