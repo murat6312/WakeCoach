@@ -144,7 +144,7 @@ fun RingScreen(
             if (canSnooze && !low) snooze()
         }
         val wayOut = @Composable {
-            if (trial) QuietButton(stringResource(R.string.end_trial), onEmergencyStop, Modifier.widthIn(max = 480.dp))
+            if (trial) QuietButton(stringResource(R.string.end_trial), onEmergencyStop, Modifier.padding(top = 12.dp).widthIn(max = 480.dp))
             else if (canSnooze && low) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f), Alignment.Center) { snooze() }
