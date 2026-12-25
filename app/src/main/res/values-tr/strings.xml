@@ -153,7 +153,7 @@
     <string name="onboarding_welcome_body">WakeCoach görevini çözmeden peşini bırakmaz: matematik, hafıza ya da yazma. 10 dakika çalar, 5 dakika ara verir, en çok üç tur döner.</string>
     <string name="continue_button">Devam</string>
     <string name="onboarding_checks_title">Durdurulamaz yap</string>
-    <string name="onboarding_checks_body">Alarmının her zaman çalabilmesi için WakeCoach\'un birkaç izne ihtiyacı var. Yeşil, hazır demek.</string>
+    <string name="onboarding_checks_body">Alarmının her zaman çalabilmesi için WakeCoach\'un birkaç izne ihtiyacı var. Tik, hazır demek.</string>
     <string name="onboarding_test_title">Şimdi dene</string>
     <string name="onboarding_test_body">15 saniyelik bir test alarmı kur, telefonunu kilitle ve WakeCoach\'u iş başında gör.</string>
     <string name="schedule_test_alarm">15 saniye sonra test alarmı çal</string>

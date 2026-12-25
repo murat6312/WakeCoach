@@ -153,7 +153,7 @@
     <string name="onboarding_welcome_body">WakeCoach only lets go once you solve your mission: math, memory or typing. It rings for 10 minutes, rests for 5, and does that up to three times.</string>
     <string name="continue_button">Continue</string>
     <string name="onboarding_checks_title">Make it unstoppable</string>
-    <string name="onboarding_checks_body">For your alarm to always ring, WakeCoach needs a few permissions. Green means ready.</string>
+    <string name="onboarding_checks_body">For your alarm to always ring, WakeCoach needs a few permissions. A tick means ready.</string>
     <string name="onboarding_test_title">Try it now</string>
     <string name="onboarding_test_body">Schedule a 15-second test alarm, lock your phone, and see WakeCoach in action.</string>
     <string name="schedule_test_alarm">Ring a test alarm in 15 seconds</string>
