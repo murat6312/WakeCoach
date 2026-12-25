@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. What is ringing or snoozed on this phone means nothing on the next one. -->
+<full-backup-content>
+    <exclude domain="device_sharedpref" path="wakecoach_engine.xml" />
+</full-backup-content>

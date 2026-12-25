@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -19,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mehmetmetintekin.gorevlialarm.R
@@ -31,11 +34,8 @@ private fun requiredPhrases(difficulty: Difficulty): Int = when (difficulty) {
     Difficulty.HARD -> 3
 }
 
-private fun normalize(text: String): String =
-    text.trim().replace(Regex("\\s+"), " ").lowercase()
-
 @Composable
-fun TypingMission(alarmKey: Int, difficulty: Difficulty, onSuccess: () -> Unit) {
+fun TypingMission(alarmKey: Int, difficulty: Difficulty, onTyping: () -> Unit, onSuccess: () -> Unit) {
     val allPhrases = stringArrayResource(R.array.motivation_phrases)
     // Seed + index survive rotation/process death; the phrase order re-derives from the seed.
     val seed = rememberSaveable(alarmKey) { Random.nextLong() }
@@ -45,6 +45,17 @@ fun TypingMission(alarmKey: Int, difficulty: Difficulty, onSuccess: () -> Unit) 
     var index by rememberSaveable(alarmKey) { mutableIntStateOf(0) }
     var input by rememberSaveable(alarmKey) { mutableStateOf("") }
     var isError by rememberSaveable(alarmKey) { mutableStateOf(false) }
+
+    fun check() {
+        if (!phraseMatches(input, phrases[index])) {
+            isError = true
+        } else if (index + 1 >= phrases.size) {
+            onSuccess()
+        } else {
+            index += 1
+            input = ""
+        }
+    }
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
@@ -63,7 +74,10 @@ fun TypingMission(alarmKey: Int, difficulty: Difficulty, onSuccess: () -> Unit) 
             onValueChange = {
                 input = it
                 isError = false
+                onTyping() // the keyboard is another window: its touches do not reach the ring screen
             },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { check() }),
             isError = isError,
             supportingText = if (isError) {
                 { Text(stringResource(R.string.typing_mismatch)) }
@@ -74,18 +88,7 @@ fun TypingMission(alarmKey: Int, difficulty: Difficulty, onSuccess: () -> Unit) 
         )
         Spacer(Modifier.height(16.dp))
         Button(
-            onClick = {
-                if (normalize(input) == normalize(phrases[index])) {
-                    if (index + 1 >= phrases.size) {
-                        onSuccess()
-                    } else {
-                        index += 1
-                        input = ""
-                    }
-                } else {
-                    isError = true
-                }
-            },
+            onClick = ::check,
             enabled = input.isNotBlank(),
             modifier = Modifier.fillMaxWidth(),
         ) {

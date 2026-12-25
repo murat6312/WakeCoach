@@ -201,7 +201,7 @@ private fun TestAlarmStep(container: AppContainer) {
     Spacer(Modifier.height(32.dp))
     OutlinedButton(
         onClick = {
-            container.alarmScheduler.scheduleTestAlarm(delaySeconds = 15)
+            container.engine.scheduleTestAlarm()
             Toast.makeText(context, R.string.test_alarm_scheduled, Toast.LENGTH_LONG).show()
         },
         modifier = Modifier.fillMaxWidth(),
@@ -211,7 +211,7 @@ private fun TestAlarmStep(container: AppContainer) {
     Spacer(Modifier.height(12.dp))
     Button(
         onClick = {
-            scope.launch { container.alarmRepository.setOnboardingCompleted() }
+            scope.launch { container.prefs.setOnboardingCompleted() }
         },
         modifier = Modifier.fillMaxWidth(),
     ) {

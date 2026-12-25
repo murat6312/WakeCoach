@@ -7,20 +7,13 @@ import android.content.Intent
 import com.mehmetmetintekin.gorevlialarm.WakeCoachApp
 
 /**
- * Re-registers all alarms after reboot (including BEFORE first unlock, via
- * LOCKED_BOOT_COMPLETED + the device-protected-storage mirror), app update,
- * clock/timezone changes, and exact-alarm permission re-grants on API 31-32.
+ * Puts every registration back after a restart (also before the first unlock), an app update,
+ * a clock or time-zone change, and when the exact-alarm permission returns on API 31-32.
  */
 class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action !in HANDLED_ACTIONS) return
-        val container = WakeCoachApp.container(context)
-        // The DPS mirror is synchronous, readable pre-unlock, and write-through —
-        // no coroutine needed, and a failure must never crash a boot broadcast.
-        runCatching {
-            container.alarmScheduler.scheduleAll(container.alarmRepository.directBootCache.load())
-        }
+        if (intent.action in HANDLED_ACTIONS) WakeCoachApp.container(context).engine.restore()
     }
 
     private companion object {

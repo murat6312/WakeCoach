@@ -7,25 +7,42 @@
     <string name="alarm_channel_description">Ringing alarms and wake-up missions</string>
     <string name="ring_notification_title">Wake up!</string>
     <string name="ring_notification_text">Solve your mission to stop the alarm</string>
-    <string name="missed_alarm_title">Alarm timed out</string>
-    <string name="missed_alarm_text">Your alarm rang for 10 minutes without being solved</string>
+    <string name="missed_alarm_title">You missed the %1$s alarm</string>
+    <string name="missed_alarm_unsolved">It rang, but nobody solved the mission.</string>
+    <string name="missed_alarm_silent">Your phone was off or the app was stopped, so it could not ring.</string>
+    <string name="break_title">Alarm on a break, next round %1$s</string>
+    <string name="break_text">Solve your mission now if you would rather not wait.</string>
+    <string name="quiet_channel_name">Alarm on screen</string>
+    <string name="quiet_channel_description">Stays quiet while the mission is open</string>
+    <string name="info_channel_name">Missed alarms and breaks</string>
+    <string name="info_channel_description">Tells you about alarms that could not ring or were not solved</string>
 
     <!-- Ring screen -->
     <string name="ring_headline">WAKE UP!</string>
     <string name="test_alarm_label">Test alarm</string>
+    <string name="break_on_screen">Break. Next round: %1$s</string>
+    <string name="emergency_stop">Emergency stop</string>
+    <string name="emergency_stop_hint">Emergency stop: hold for %1$d seconds</string>
+    <string name="emergency_stop_holding">Keep holding, %1$d seconds left</string>
     <string name="snooze_button">Snooze (%1$d min)</string>
     <string name="mission_check">Check</string>
     <string name="math_progress">Problem %1$d of %2$d</string>
     <string name="math_wrong_answer">Wrong — try again</string>
+    <string name="math_erase">Erase</string>
     <string name="memory_round">Round %1$d of %2$d</string>
     <string name="memory_watch">Memorize the pattern…</string>
     <string name="memory_repeat">Now tap the highlighted cells</string>
+    <string name="memory_cell">Row %1$d, column %2$d</string>
+    <string name="memory_cell_on">lit</string>
+    <string name="memory_cell_off">dark</string>
     <string name="typing_progress">Phrase %1$d of %2$d</string>
-    <string name="typing_mismatch">Not quite — type it exactly</string>
+    <string name="typing_mismatch">Not quite. Check it once more.</string>
 
     <!-- Alarm list -->
     <string name="add_alarm">Add alarm</string>
     <string name="delete_alarm">Delete alarm</string>
+    <string name="delete_alarm_of">Delete the %1$s alarm</string>
+    <string name="alarm_switch">%1$s alarm</string>
     <string name="no_alarms_hint">No alarms yet. Tap + to set your first wake-up mission.</string>
     <string name="one_time">One time</string>
     <string name="every_day">Every day</string>
@@ -65,7 +82,7 @@
     <string name="sound_classic">Classic</string>
     <string name="sound_hardcore">Hardcore</string>
     <string name="sound_coach">Coach</string>
-    <string name="preview_sound">Preview sound</string>
+    <string name="preview_sound_of">Preview: %1$s</string>
     <string name="label_hint">Label (optional)</string>
     <string name="max_volume">Ring at maximum volume</string>
     <string name="vibrate">Vibrate</string>
@@ -77,7 +94,7 @@
 
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">Your coach doesn\'t accept excuses</string>
-    <string name="onboarding_welcome_body">WakeCoach won\'t stop ringing until you prove you\'re awake. Solve a mission — math, memory, or typing — and start your day on time.</string>
+    <string name="onboarding_welcome_body">WakeCoach only lets go once you solve your mission: math, memory or typing. It rings for 10 minutes, rests for 5, and does that up to three times.</string>
     <string name="continue_button">Continue</string>
     <string name="onboarding_checks_title">Make it unstoppable</string>
     <string name="onboarding_checks_body">For your alarm to always ring, WakeCoach needs a few permissions. Green means ready.</string>

@@ -7,25 +7,42 @@
     <string name="alarm_channel_description">Çalan alarmlar ve uyanma görevleri</string>
     <string name="ring_notification_title">Uyan!</string>
     <string name="ring_notification_text">Alarmı susturmak için görevini çöz</string>
-    <string name="missed_alarm_title">Alarm zaman aşımına uğradı</string>
-    <string name="missed_alarm_text">Alarmın 10 dakika boyunca çözülmeden çaldı</string>
+    <string name="missed_alarm_title">%1$s alarmını kaçırdın</string>
+    <string name="missed_alarm_unsolved">Çaldı ama görevi çözen olmadı.</string>
+    <string name="missed_alarm_silent">Telefon kapalıydı ya da uygulama durdurulmuştu, çalamadı.</string>
+    <string name="break_title">Alarm molada, sonraki tur %1$s</string>
+    <string name="break_text">Beklemek istemiyorsan görevi şimdi çöz.</string>
+    <string name="quiet_channel_name">Ekrandaki alarm</string>
+    <string name="quiet_channel_description">Görev ekranı açıkken sessizce durur</string>
+    <string name="info_channel_name">Kaçan alarmlar ve molalar</string>
+    <string name="info_channel_description">Çalamayan ya da çözülmeyen alarmları haber verir</string>
 
     <!-- Çalma ekranı -->
     <string name="ring_headline">UYAN!</string>
     <string name="test_alarm_label">Test alarmı</string>
+    <string name="break_on_screen">Mola. Sonraki tur: %1$s</string>
+    <string name="emergency_stop">Acil durdur</string>
+    <string name="emergency_stop_hint">Acil durdur: %1$d saniye basılı tut</string>
+    <string name="emergency_stop_holding">Bırakma, %1$d saniye kaldı</string>
     <string name="snooze_button">Ertele (%1$d dk)</string>
     <string name="mission_check">Kontrol et</string>
     <string name="math_progress">Soru %1$d / %2$d</string>
     <string name="math_wrong_answer">Yanlış — tekrar dene</string>
+    <string name="math_erase">Sil</string>
     <string name="memory_round">Tur %1$d / %2$d</string>
     <string name="memory_watch">Deseni ezberle…</string>
     <string name="memory_repeat">Şimdi yanan karelere dokun</string>
+    <string name="memory_cell">%1$d. satır, %2$d. sütun</string>
+    <string name="memory_cell_on">yanıyor</string>
+    <string name="memory_cell_off">boş</string>
     <string name="typing_progress">Cümle %1$d / %2$d</string>
-    <string name="typing_mismatch">Olmadı — birebir aynısını yaz</string>
+    <string name="typing_mismatch">Olmadı, bir daha bak</string>
 
     <!-- Alarm listesi -->
     <string name="add_alarm">Alarm ekle</string>
     <string name="delete_alarm">Alarmı sil</string>
+    <string name="delete_alarm_of">%1$s alarmını sil</string>
+    <string name="alarm_switch">%1$s alarmı</string>
     <string name="no_alarms_hint">Henüz alarm yok. İlk uyanma görevini kurmak için + simgesine dokun.</string>
     <string name="one_time">Tek seferlik</string>
     <string name="every_day">Her gün</string>
@@ -65,7 +82,7 @@
     <string name="sound_classic">Klasik</string>
     <string name="sound_hardcore">Sert</string>
     <string name="sound_coach">Koç</string>
-    <string name="preview_sound">Sesi önizle</string>
+    <string name="preview_sound_of">Dinle: %1$s</string>
     <string name="label_hint">Etiket (isteğe bağlı)</string>
     <string name="max_volume">Maksimum sesle çal</string>
     <string name="vibrate">Titreşim</string>
@@ -77,7 +94,7 @@
 
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">Koçun bahane kabul etmez</string>
-    <string name="onboarding_welcome_body">WakeCoach, uyandığını kanıtlayana kadar susmaz. Bir görev çöz — matematik, hafıza veya yazma — ve güne zamanında başla.</string>
+    <string name="onboarding_welcome_body">WakeCoach görevini çözmeden peşini bırakmaz: matematik, hafıza ya da yazma. 10 dakika çalar, 5 dakika ara verir, en çok üç tur döner.</string>
     <string name="continue_button">Devam</string>
     <string name="onboarding_checks_title">Durdurulamaz yap</string>
     <string name="onboarding_checks_body">Alarmının her zaman çalabilmesi için WakeCoach\'un birkaç izne ihtiyacı var. Yeşil, hazır demek.</string>

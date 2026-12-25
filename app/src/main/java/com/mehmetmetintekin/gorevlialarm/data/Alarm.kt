@@ -1,7 +1,9 @@
 package com.mehmetmetintekin.gorevlialarm.data
 
 import kotlinx.serialization.Serializable
-import java.time.LocalDateTime
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZonedDateTime
 
 enum class MissionType { MATH, MEMORY, TYPING }
 
@@ -24,24 +26,40 @@ data class Alarm(
     val maxVolume: Boolean = true,
     val vibrate: Boolean = true,
     val snoozeEnabled: Boolean = false,
+    /** The day a one-shot alarm belongs to (LocalDate.toEpochDay); set by [armed]. */
+    val day: Long? = null,
 ) {
     val isRepeating: Boolean get() = repeatDays.isNotEmpty()
 
     fun timeText(): String = "%02d:%02d".format(hour, minute)
 
-    /** Next moment this alarm should fire, strictly after [now]. */
-    fun nextTriggerAt(now: LocalDateTime = LocalDateTime.now()): LocalDateTime {
-        val todayAtTime = now.toLocalDate().atTime(hour, minute)
-        if (repeatDays.isEmpty()) {
-            return if (todayAtTime.isAfter(now)) todayAtTime else todayAtTime.plusDays(1)
-        }
-        for (offset in 0..7L) {
-            val candidate = todayAtTime.plusDays(offset)
-            if (candidate.isAfter(now) && repeatDays.contains(candidate.dayOfWeek.value)) {
-                return candidate
-            }
-        }
-        // Unreachable: a non-empty repeatDays set always matches within 7 days.
-        return todayAtTime.plusDays(7)
+    /** Gives a one-shot alarm its day: the next time the clock shows [hour]:[minute]. */
+    fun armed(now: ZonedDateTime): Alarm {
+        if (isRepeating) return copy(day = null)
+        val today = now.toLocalDate()
+        return copy(day = (if (on(today, now).isAfter(now)) today else today.plusDays(1)).toEpochDay())
     }
+
+    /**
+     * Next moment this alarm should fire, strictly after [now]; null for a one-shot alarm
+     * whose day has gone by. Moments are compared, not wall-clock readings, so the hour that
+     * repeats when clocks go back neither rings twice nor yields a time in the past.
+     */
+    fun nextTriggerAt(now: ZonedDateTime = ZonedDateTime.now()): ZonedDateTime? {
+        val today = now.toLocalDate()
+        val days = when {
+            isRepeating -> (0..7L).map(today::plusDays).filter { it.dayOfWeek.value in repeatDays }
+            day != null -> listOf(LocalDate.ofEpochDay(day))
+            else -> listOf(today, today.plusDays(1))
+        }
+        return days.map { on(it, now) }.firstOrNull { it.isAfter(now) }
+    }
+
+    /** For a one-shot alarm whose moment is behind us: that moment, in epoch milliseconds. */
+    fun passedAt(now: ZonedDateTime): Long? =
+        if (isRepeating || day == null) null
+        else on(LocalDate.ofEpochDay(day), now).takeIf { !it.isAfter(now) }?.toInstant()?.toEpochMilli()
+
+    private fun on(date: LocalDate, now: ZonedDateTime): ZonedDateTime =
+        date.atTime(LocalTime.of(hour, minute)).atZone(now.zone)
 }

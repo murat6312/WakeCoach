@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mehmetmetintekin.gorevlialarm.R
 import com.mehmetmetintekin.gorevlialarm.data.Difficulty
@@ -39,7 +44,7 @@ private fun configFor(difficulty: Difficulty): MemoryConfig = when (difficulty) 
 }
 
 @Composable
-fun MemoryMission(alarmKey: Int, difficulty: Difficulty, onSuccess: () -> Unit) {
+fun MemoryMission(alarmKey: Int, difficulty: Difficulty, gridSide: Dp, onSuccess: () -> Unit) {
     val config = remember { configFor(difficulty) }
     // Seed + round + patternKey survive rotation/process death; the pattern re-derives
     // deterministically, and the reveal phase simply replays after recreation.
@@ -78,7 +83,7 @@ fun MemoryMission(alarmKey: Int, difficulty: Difficulty, onSuccess: () -> Unit) 
         Spacer(Modifier.height(16.dp))
 
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.width(gridSide),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             repeat(config.gridSize) { row ->
@@ -89,10 +94,16 @@ fun MemoryMission(alarmKey: Int, difficulty: Difficulty, onSuccess: () -> Unit) 
                     repeat(config.gridSize) { col ->
                         val index = row * config.gridSize + col
                         val highlighted = (showing && index in pattern) || index in found
+                        val cell = stringResource(R.string.memory_cell, row + 1, col + 1)
+                        val state = stringResource(if (highlighted) R.string.memory_cell_on else R.string.memory_cell_off)
                         Spacer(
                             modifier = Modifier
                                 .weight(1f)
                                 .aspectRatio(1f)
+                                .semantics {
+                                    contentDescription = cell
+                                    stateDescription = state
+                                }
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(
                                     if (highlighted) {

@@ -1,121 +1,82 @@
 package com.mehmetmetintekin.gorevlialarm.ring
 
-import android.app.KeyguardManager
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
+import android.graphics.Color
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import com.mehmetmetintekin.gorevlialarm.R
 import com.mehmetmetintekin.gorevlialarm.WakeCoachApp
-import com.mehmetmetintekin.gorevlialarm.data.Alarm
-import com.mehmetmetintekin.gorevlialarm.data.MissionType
-import com.mehmetmetintekin.gorevlialarm.ring.missions.MathMission
-import com.mehmetmetintekin.gorevlialarm.ring.missions.MemoryMission
-import com.mehmetmetintekin.gorevlialarm.ring.missions.TypingMission
-import com.mehmetmetintekin.gorevlialarm.scheduling.AlarmReceiver
-import com.mehmetmetintekin.gorevlialarm.scheduling.AlarmRingService
-import com.mehmetmetintekin.gorevlialarm.scheduling.AlarmScheduler
+import com.mehmetmetintekin.gorevlialarm.scheduling.AlarmEngine
+import com.mehmetmetintekin.gorevlialarm.scheduling.RingSession
 import com.mehmetmetintekin.gorevlialarm.ui.theme.WakeCoachTheme
 import kotlinx.coroutines.launch
 
+/** The wall between the user and silence. Shows the engine's session; closes when it ends. */
 class RingActivity : ComponentActivity() {
 
-    private var alarmState = mutableStateOf<Alarm?>(null)
-
-    private val ringStoppedReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            // Service stopped (solved elsewhere, snoozed, or safety timeout): close the wall.
-            finish()
-        }
-    }
+    private val container by lazy { WakeCoachApp.container(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         showOverLockscreen()
+        volumeControlStream = AudioManager.STREAM_ALARM
         // While ringing, back navigation is intentionally a no-op: solve the mission instead.
         onBackPressedDispatcher.addCallback(this) {}
-        ContextCompat.registerReceiver(
-            this,
-            ringStoppedReceiver,
-            IntentFilter(AlarmRingService.ACTION_RING_STOPPED),
-            ContextCompat.RECEIVER_NOT_EXPORTED
-        )
 
-        loadAlarm(intent.getIntExtra(AlarmReceiver.EXTRA_ALARM_ID, Int.MIN_VALUE))
+        lifecycleScope.launch {
+            var previous: RingSession? = null
+            container.engine.session.collect { session ->
+                val breakStarted = session?.resumeAt != null && previous?.resumeAt == null && previous != null
+                // Nobody there when a break starts: let the screen go dark until the next round.
+                if (session == null || (breakStarted && !isInUse())) finish()
+                previous = session
+            }
+        }
 
         setContent {
             WakeCoachTheme(darkTheme = true) {
-                val alarm by alarmState
-                alarm?.let {
+                val session by container.engine.session.collectAsState()
+                val current = session
+                val alarm = current?.let { container.alarmFor(it.alarmId) }
+                if (current != null && alarm != null) {
                     RingScreen(
-                        // Missions restart cleanly if another alarm takes over the screen.
-                        alarmKey = it.id,
-                        alarm = it,
-                        showSnooze = it.snoozeEnabled && it.id != AlarmScheduler.TEST_ALARM_ID,
-                        onSolved = { stopRinging(it.id) },
-                        onSnooze = { snooze(it.id) },
+                        session = current,
+                        alarm = alarm,
+                        showSnooze = alarm.snoozeEnabled && alarm.id != AlarmEngine.TEST_ALARM_ID,
+                        onSolved = container.engine::solved,
+                        onSnooze = container.engine::snooze,
+                        onEmergencyStop = container.engine::emergencyStop,
+                        onBusy = ::markInUse,
                     )
                 }
             }
         }
     }
 
-    /** singleInstance: a second alarm firing while we ring lands here, not in onCreate. */
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        loadAlarm(intent.getIntExtra(AlarmReceiver.EXTRA_ALARM_ID, Int.MIN_VALUE))
+    override fun onStart() {
+        super.onStart()
+        container.ringScreenOpen.value = true
+        // The system may have refused to start the sound from the background; now it cannot.
+        container.engine.ensureRinging()
     }
 
-    private fun loadAlarm(alarmId: Int) {
-        if (alarmId == Int.MIN_VALUE) return
-        val container = WakeCoachApp.container(this)
-        // DPS mirror is synchronous and readable before first unlock.
-        val cached = container.alarmRepository.directBootCache.get(alarmId)
-        if (cached != null) {
-            alarmState.value = cached
-        } else {
-            lifecycleScope.launch {
-                alarmState.value =
-                    runCatching { container.alarmRepository.getAlarm(alarmId) }.getOrNull()
-                        ?: Alarm(id = alarmId, hour = 0, minute = 0, label = getString(R.string.test_alarm_label))
-            }
-        }
-        // If the receiver could not start the FGS from the background (inexact fallback path),
-        // start it from the foreground now. The service ignores duplicate starts for the
-        // alarm it is already ringing.
-        runCatching {
-            ContextCompat.startForegroundService(this, AlarmRingService.startIntent(this, alarmId))
-        }
+    override fun onStop() {
+        container.ringScreenOpen.value = false
+        super.onStop()
     }
 
     private fun showOverLockscreen() {
@@ -130,76 +91,32 @@ class RingActivity : ComponentActivity() {
             )
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        getSystemService(KeyguardManager::class.java).requestDismissKeyguard(this, null)
     }
 
-    private fun stopRinging(alarmId: Int) {
-        startService(AlarmRingService.stopIntent(this, alarmId))
-        finish()
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        markInUse()
+        return super.dispatchTouchEvent(event)
     }
 
-    private fun snooze(alarmId: Int) {
-        startService(AlarmRingService.snoozeIntent(this, alarmId))
-        finish()
+    /** With "ring at maximum volume" the side keys do nothing at all, not even to the media volume. */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode in VOLUME_KEYS) {
+            val alarm = container.engine.session.value?.let { container.alarmFor(it.alarmId) }
+            if (alarm?.maxVolume == true) return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
-    override fun onDestroy() {
-        unregisterReceiver(ringStoppedReceiver)
-        super.onDestroy()
+    private fun markInUse() {
+        container.lastTouchAt = SystemClock.elapsedRealtime()
     }
+
+    private fun isInUse() = SystemClock.elapsedRealtime() - container.lastTouchAt < 60_000
 
     companion object {
-        fun intent(context: Context, alarmId: Int): Intent =
-            Intent(context, RingActivity::class.java)
-                .putExtra(AlarmReceiver.EXTRA_ALARM_ID, alarmId)
-    }
-}
+        private val VOLUME_KEYS =
+            setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
 
-@Composable
-private fun RingScreen(
-    alarmKey: Int,
-    alarm: Alarm,
-    showSnooze: Boolean,
-    onSolved: () -> Unit,
-    onSnooze: () -> Unit,
-) {
-    Scaffold { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.ring_headline),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-            )
-            if (alarm.label.isNotBlank()) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = alarm.label,
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            Spacer(Modifier.height(32.dp))
-
-            when (alarm.mission) {
-                MissionType.MATH -> MathMission(alarmKey, alarm.difficulty, onSuccess = onSolved)
-                MissionType.MEMORY -> MemoryMission(alarmKey, alarm.difficulty, onSuccess = onSolved)
-                MissionType.TYPING -> TypingMission(alarmKey, alarm.difficulty, onSuccess = onSolved)
-            }
-
-            if (showSnooze) {
-                Spacer(Modifier.height(24.dp))
-                TextButton(onClick = onSnooze, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.snooze_button, AlarmScheduler.SNOOZE_MINUTES))
-                }
-            }
-        }
+        fun intent(context: Context): Intent = Intent(context, RingActivity::class.java)
     }
 }

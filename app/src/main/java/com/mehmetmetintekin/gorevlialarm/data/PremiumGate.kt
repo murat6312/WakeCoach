@@ -9,9 +9,9 @@ enum class PremiumFeature { EXTRA_VOICE_PACKS, MULTI_MISSION }
  * body of [isLocked] before launch; UI should route every premium decision
  * through this class so the gate can be flipped in one place.
  */
-class PremiumGate(repository: AlarmRepository) {
+class PremiumGate(prefs: AppPrefs) {
 
-    val isPremium: Flow<Boolean> = repository.isPremium
+    val isPremium: Flow<Boolean> = prefs.isPremium
 
     @Suppress("UNUSED_PARAMETER")
     fun isLocked(feature: PremiumFeature): Boolean = false // TODO: gate by subscription before launch

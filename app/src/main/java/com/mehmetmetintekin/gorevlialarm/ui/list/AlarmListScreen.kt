@@ -43,62 +43,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mehmetmetintekin.gorevlialarm.AppContainer
 import com.mehmetmetintekin.gorevlialarm.R
 import com.mehmetmetintekin.gorevlialarm.data.Alarm
-import com.mehmetmetintekin.gorevlialarm.data.AlarmRepository
 import com.mehmetmetintekin.gorevlialarm.reliability.CheckStatus
 import com.mehmetmetintekin.gorevlialarm.reliability.ReliabilityCheck
 import com.mehmetmetintekin.gorevlialarm.reliability.ReliabilityChecker
-import com.mehmetmetintekin.gorevlialarm.scheduling.AlarmScheduler
 import com.mehmetmetintekin.gorevlialarm.ui.checkLabel
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
-
-class AlarmListViewModel(
-    private val repository: AlarmRepository,
-    private val scheduler: AlarmScheduler,
-) : ViewModel() {
-
-    val alarms = repository.alarms
-        .map { list -> list.sortedWith(compareBy({ it.hour }, { it.minute }, { it.id })) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
-    fun setEnabled(alarm: Alarm, enabled: Boolean) {
-        viewModelScope.launch {
-            repository.setEnabled(alarm.id, enabled)
-            scheduler.schedule(alarm.copy(enabled = enabled))
-        }
-    }
-
-    fun delete(alarm: Alarm) {
-        viewModelScope.launch {
-            repository.delete(alarm.id)
-            scheduler.cancel(alarm.id)
-        }
-    }
-
-    companion object {
-        fun factory(container: AppContainer) = viewModelFactory {
-            initializer { AlarmListViewModel(container.alarmRepository, container.alarmScheduler) }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -106,9 +67,9 @@ fun AlarmListScreen(
     container: AppContainer,
     onAddAlarm: () -> Unit,
     onEditAlarm: (Int) -> Unit,
-    viewModel: AlarmListViewModel = viewModel(factory = AlarmListViewModel.factory(container)),
 ) {
-    val alarms by viewModel.alarms.collectAsState()
+    val saved by container.alarmStore.alarms.collectAsState()
+    val alarms = saved.sortedWith(compareBy({ it.hour }, { it.minute }, { it.id }))
     val context = LocalContext.current
     val checker = remember { ReliabilityChecker(context.applicationContext) }
     var checks by remember { mutableStateOf(checker.runChecks()) }
@@ -156,8 +117,8 @@ fun AlarmListScreen(
                         AlarmRow(
                             alarm = alarm,
                             onClick = { onEditAlarm(alarm.id) },
-                            onToggle = { enabled -> viewModel.setEnabled(alarm, enabled) },
-                            onDelete = { viewModel.delete(alarm) },
+                            onToggle = { enabled -> container.engine.setEnabled(alarm.id, enabled) },
+                            onDelete = { container.engine.delete(alarm.id) },
                         )
                     }
                     item { Spacer(Modifier.height(80.dp)) } // clear the FAB
@@ -284,10 +245,15 @@ private fun AlarmRow(
             IconButton(onClick = onDelete) {
                 Icon(
                     Icons.Default.Delete,
-                    contentDescription = stringResource(R.string.delete_alarm),
+                    contentDescription = stringResource(R.string.delete_alarm_of, timeDisplay(alarm)),
                 )
             }
-            Switch(checked = alarm.enabled, onCheckedChange = onToggle)
+            val switchName = stringResource(R.string.alarm_switch, timeDisplay(alarm))
+            Switch(
+                checked = alarm.enabled,
+                onCheckedChange = onToggle,
+                modifier = Modifier.semantics { contentDescription = switchName },
+            )
         }
     }
 }

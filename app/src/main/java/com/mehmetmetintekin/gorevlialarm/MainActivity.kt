@@ -6,17 +6,16 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.mehmetmetintekin.gorevlialarm.ring.RingActivity
 import com.mehmetmetintekin.gorevlialarm.ui.edit.AlarmEditScreen
 import com.mehmetmetintekin.gorevlialarm.ui.list.AlarmListScreen
 import com.mehmetmetintekin.gorevlialarm.ui.onboarding.OnboardingScreen
 import com.mehmetmetintekin.gorevlialarm.ui.theme.WakeCoachTheme
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -25,7 +24,7 @@ class MainActivity : ComponentActivity() {
         val container = WakeCoachApp.container(this)
         setContent {
             WakeCoachTheme {
-                val onboardingDone by container.alarmRepository.onboardingCompleted
+                val onboardingDone by container.prefs.onboardingCompleted
                     .collectAsState(initial = null)
                 when (onboardingDone) {
                     null -> Unit // DataStore loading; instant in practice
@@ -41,10 +40,11 @@ class MainActivity : ComponentActivity() {
         // The list shows saved state, but the system can drop registrations behind our back
         // (force stop, OEM "deep sleep" lists, a backup restored onto a new phone). Every
         // time the app comes to the front, make sure each alarm shown as "on" really is set.
-        val container = WakeCoachApp.container(this)
-        lifecycleScope.launch {
-            container.alarmScheduler.scheduleAll(container.alarmRepository.getAlarms())
-        }
+        val engine = WakeCoachApp.container(this).engine
+        engine.restore()
+        // An alarm that is ringing, or resting between two rounds, always comes first: this is
+        // the only way to it when notifications are off or the ring screen was left.
+        if (engine.session.value != null) startActivity(RingActivity.intent(this))
     }
 }
 

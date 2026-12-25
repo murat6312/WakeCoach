@@ -11,8 +11,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -38,7 +42,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,72 +52,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mehmetmetintekin.gorevlialarm.AppContainer
 import com.mehmetmetintekin.gorevlialarm.R
 import com.mehmetmetintekin.gorevlialarm.data.Alarm
-import com.mehmetmetintekin.gorevlialarm.data.AlarmRepository
 import com.mehmetmetintekin.gorevlialarm.data.Difficulty
 import com.mehmetmetintekin.gorevlialarm.data.MissionType
 import com.mehmetmetintekin.gorevlialarm.data.SoundPack
 import com.mehmetmetintekin.gorevlialarm.data.rawResId
-import com.mehmetmetintekin.gorevlialarm.scheduling.AlarmScheduler
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.time.DayOfWeek
 import java.time.Duration
-import java.time.LocalDateTime
+import java.time.ZonedDateTime
 import java.time.format.TextStyle
 import java.util.Locale
-
-class AlarmEditViewModel(
-    private val repository: AlarmRepository,
-    private val scheduler: AlarmScheduler,
-    private val alarmId: Int,
-) : ViewModel() {
-
-    val loaded = MutableStateFlow<Alarm?>(null)
-    val isNew: Boolean get() = alarmId < 0
-
-    init {
-        viewModelScope.launch {
-            loaded.value = repository.getAlarm(alarmId)
-                ?: Alarm(id = repository.nextId(), hour = 7, minute = 0)
-        }
-    }
-
-    fun save(alarm: Alarm, onSaved: (Alarm) -> Unit) {
-        viewModelScope.launch {
-            val enabled = alarm.copy(enabled = true)
-            repository.upsert(enabled)
-            scheduler.schedule(enabled)
-            onSaved(enabled)
-        }
-    }
-
-    fun delete(onDeleted: () -> Unit) {
-        viewModelScope.launch {
-            repository.delete(alarmId)
-            scheduler.cancel(alarmId)
-            onDeleted()
-        }
-    }
-
-    companion object {
-        fun factory(container: AppContainer, alarmId: Int) = viewModelFactory {
-            initializer {
-                AlarmEditViewModel(container.alarmRepository, container.alarmScheduler, alarmId)
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -122,13 +77,11 @@ fun AlarmEditScreen(
     container: AppContainer,
     alarmId: Int,
     onDone: () -> Unit,
-    viewModel: AlarmEditViewModel = viewModel(
-        key = "edit_$alarmId",
-        factory = AlarmEditViewModel.factory(container, alarmId),
-    ),
 ) {
-    val loaded by viewModel.loaded.collectAsState()
-    val alarm = loaded ?: return
+    val isNew = alarmId < 0
+    val alarm = remember {
+        container.alarmStore.get(alarmId) ?: Alarm(id = container.alarmStore.nextId(), hour = 7, minute = 0)
+    }
     val context = LocalContext.current
 
     // Saveable draft: a rotation or process death must not silently discard edits.
@@ -166,7 +119,7 @@ fun AlarmEditScreen(
                 title = {
                     Text(
                         stringResource(
-                            if (viewModel.isNew) R.string.edit_title_new else R.string.edit_title_edit
+                            if (isNew) R.string.edit_title_new else R.string.edit_title_edit
                         )
                     )
                 },
@@ -179,8 +132,11 @@ fun AlarmEditScreen(
                     }
                 },
                 actions = {
-                    if (!viewModel.isNew) {
-                        IconButton(onClick = { viewModel.delete(onDone) }) {
+                    if (!isNew) {
+                        IconButton(onClick = {
+                            container.engine.delete(alarmId)
+                            onDone()
+                        }) {
                             Icon(
                                 Icons.Default.Delete,
                                 contentDescription = stringResource(R.string.delete_alarm),
@@ -208,6 +164,7 @@ fun AlarmEditScreen(
             ) {
                 DayOfWeek.entries.forEach { day ->
                     val selected = day.value in draft.repeatDays
+                    val dayName = day.getDisplayName(TextStyle.FULL, Locale.getDefault())
                     FilterChip(
                         selected = selected,
                         onClick = {
@@ -220,7 +177,10 @@ fun AlarmEditScreen(
                             )
                         },
                         label = {
-                            Text(day.getDisplayName(TextStyle.NARROW, Locale.getDefault()))
+                            Text(
+                                day.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
+                                modifier = Modifier.clearAndSetSemantics { contentDescription = dayName },
+                            )
                         },
                         modifier = Modifier.weight(1f),
                     )
@@ -259,18 +219,25 @@ fun AlarmEditScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RadioButton(
-                        selected = draft.soundPack == pack,
-                        onClick = { draft = draft.copy(soundPack = pack) },
-                    )
-                    Text(
-                        text = stringResource(soundPackLabel(pack)),
-                        modifier = Modifier.weight(1f),
-                    )
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .selectable(
+                                selected = draft.soundPack == pack,
+                                role = Role.RadioButton,
+                                onClick = { draft = draft.copy(soundPack = pack) },
+                            )
+                            .heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = draft.soundPack == pack, onClick = null)
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(soundPackLabel(pack)))
+                    }
                     IconButton(onClick = { togglePreview(pack) }) {
                         Icon(
                             if (previewingPack == pack) Icons.Default.Clear else Icons.Default.PlayArrow,
-                            contentDescription = stringResource(R.string.preview_sound),
+                            contentDescription = stringResource(R.string.preview_sound_of, stringResource(soundPackLabel(pack))),
                         )
                     }
                 }
@@ -300,14 +267,13 @@ fun AlarmEditScreen(
                 onClick = {
                     stopPreview()
                     val finalAlarm = draft.copy(hour = timeState.hour, minute = timeState.minute)
-                    viewModel.save(finalAlarm) { saved ->
-                        Toast.makeText(
-                            context,
-                            context.getString(R.string.alarm_saved_toast, untilText(context, saved)),
-                            Toast.LENGTH_LONG,
-                        ).show()
-                        onDone()
-                    }
+                    val saved = container.engine.save(finalAlarm.copy(enabled = true))
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.alarm_saved_toast, untilText(context, saved)),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                    onDone()
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -324,7 +290,7 @@ private val AlarmSaver = Saver<Alarm, String>(
 )
 
 private fun untilText(context: Context, alarm: Alarm): String {
-    val duration = Duration.between(LocalDateTime.now(), alarm.nextTriggerAt())
+    val duration = Duration.between(ZonedDateTime.now(), alarm.nextTriggerAt())
     val hours = duration.toHours()
     val minutes = duration.toMinutes() % 60
     return if (hours > 0) {
@@ -349,11 +315,14 @@ private fun SectionTitle(resId: Int) {
 @Composable
 private fun OptionSwitch(labelRes: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(checked, role = Role.Switch, onValueChange = onChange)
+            .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(labelRes), modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
