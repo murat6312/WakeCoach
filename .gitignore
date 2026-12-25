@@ -8,3 +8,15 @@
 /captures
 .externalNativeBuild
 .cxx
+
+# Signing files, keys and secrets never go into the repository.
+*.keystore
+*.jks
+*.p8
+*.p12
+*.pem
+.env
+.env.*
+!.env.example
+google-services.json
+*service-account*.json
