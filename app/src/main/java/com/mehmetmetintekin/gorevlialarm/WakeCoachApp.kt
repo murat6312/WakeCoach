@@ -5,6 +5,8 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Process
+import android.os.SystemClock
 import com.mehmetmetintekin.gorevlialarm.data.Alarm
 import com.mehmetmetintekin.gorevlialarm.data.AlarmStore
 import com.mehmetmetintekin.gorevlialarm.data.AppPrefs
@@ -42,6 +44,25 @@ class WakeCoachApp : Application() {
         super.onCreate()
         container = AppContainer(applicationContext)
         createChannels()
+        keepRingingAfterRepeatedCrashes()
+    }
+
+    /**
+     * After a second crash within two minutes the system shows "keeps stopping" and delivers
+     * nothing more to the app, so a ringing alarm would go silent for good. The first crash is
+     * reported as usual; a further one while ringing only ends the process, and the engine's
+     * next check brings the alarm back.
+     */
+    private fun keepRingingAfterRepeatedCrashes() {
+        val report = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            val now = SystemClock.elapsedRealtime()
+            val previous = container.engineState.get(KEY_LAST_CRASH)?.toLongOrNull()
+            container.engineState.put(KEY_LAST_CRASH, now.toString())
+            val repeated = previous != null && now - previous in 0..3 * 60_000L
+            if (repeated && container.engine.session.value != null) Process.killProcess(Process.myPid())
+            else report?.uncaughtException(thread, error)
+        }
     }
 
     private fun createChannels() {
@@ -77,6 +98,8 @@ class WakeCoachApp : Application() {
     }
 
     companion object {
+        private const val KEY_LAST_CRASH = "last_crash"
+
         const val ALARM_CHANNEL_ID = "wakecoach_alarm"
         const val QUIET_CHANNEL_ID = "wakecoach_ring_open"
         const val INFO_CHANNEL_ID = "wakecoach_info"
