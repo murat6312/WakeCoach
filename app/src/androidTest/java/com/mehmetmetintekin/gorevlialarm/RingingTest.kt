@@ -16,8 +16,6 @@ import androidx.test.runner.lifecycle.Stage
 import com.mehmetmetintekin.gorevlialarm.data.Alarm
 import com.mehmetmetintekin.gorevlialarm.ring.RingActivity
 import com.mehmetmetintekin.gorevlialarm.scheduling.AlarmRingService
-import com.mehmetmetintekin.gorevlialarm.scheduling.AndroidPhone
-import com.mehmetmetintekin.gorevlialarm.scheduling.FireKind
 import com.mehmetmetintekin.gorevlialarm.scheduling.Outcome
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -40,8 +38,10 @@ class RingingTest {
     private val automation: UiAutomation = InstrumentationRegistry.getInstrumentation().uiAutomation
     private val maxVolume = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
 
-    private val alarm = ZonedDateTime.now().plusHours(6).let {
-        Alarm(id = 4243, hour = it.hour, minute = it.minute, repeatDays = (1..7).toSet())
+    // A one-time alarm that was due a minute ago, as when the phone was restarting: the engine
+    // rings it within seconds, through a real system alarm.
+    private val alarm = ZonedDateTime.now().minusMinutes(1).let {
+        Alarm(id = 4243, hour = it.hour, minute = it.minute, day = it.toLocalDate().toEpochDay())
     }
 
     @Before
@@ -56,8 +56,8 @@ class RingingTest {
 
     private fun startAlarm() {
         onMainThread {
-            container.engine.save(alarm)
-            AndroidPhone(app, container.engineState).register(FireKind.MAIN, alarm.id, System.currentTimeMillis() + 1_000)
+            container.alarmStore.save(container.alarmStore.alarms.value.filterNot { it.id == alarm.id } + alarm)
+            container.engine.restore()
         }
         assertNotNull("the alarm did not ring", waitFor(10_000) { AlarmRingService.ringingAlarmId })
     }

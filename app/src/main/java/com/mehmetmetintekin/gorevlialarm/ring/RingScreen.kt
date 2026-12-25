@@ -154,7 +154,7 @@ private fun Mission(alarm: Alarm, gridSide: Dp, low: Boolean, onSolved: () -> Un
         when (type) {
             MissionType.MATH -> MathMission(alarm.id, alarm.difficulty, low, onSuccess = onSolved)
             MissionType.MEMORY -> MemoryMission(alarm.id, alarm.difficulty, gridSide, onSuccess = onSolved)
-            MissionType.TYPING -> TypingMission(alarm.id, alarm.difficulty, onTyping = onBusy, onSuccess = onSolved)
+            MissionType.TYPING -> TypingMission(alarm.id, alarm.difficulty, low, onTyping = onBusy, onSuccess = onSolved)
         }
     }
 }

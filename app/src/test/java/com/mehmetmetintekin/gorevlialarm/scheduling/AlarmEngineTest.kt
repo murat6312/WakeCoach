@@ -203,6 +203,44 @@ class AlarmEngineTest {
         assertEquals("2026-12-25T07:00", phone.dayAndTime(FireKind.MAIN, 1))
     }
 
+    /** A jump over the alarm makes the system fire it and report the new clock, in any order. */
+    @Test
+    fun aClockThatJumpsOverAnAlarmDoesNotCostTheNextDay() {
+        phone.set(daily)
+        phone.set(once)
+        phone.now = phone.now.plusMinutes(80)
+        phone.engine.restore()
+        phone.engine.fire(FireKind.MAIN, 1)
+        phone.engine.fire(FireKind.MAIN, 2)
+        assertFalse(phone.isRinging)
+        assertEquals("2026-12-26T07:00", phone.dayAndTime(FireKind.MAIN, 1))
+        assertFalse(phone.alarm(2).enabled)
+        assertEquals(listOf(Outcome.MISSED, Outcome.MISSED), outcomes())
+    }
+
+    @Test
+    fun aSnoozeAlreadyReportedAsMissedDoesNotRing() {
+        phone.set(daily)
+        phone.passUntil("07:00")
+        phone.engine.snooze()
+        phone.now = phone.now.plusMinutes(30)
+        phone.engine.restore()
+        phone.engine.fire(FireKind.SNOOZE, 1)
+        assertFalse(phone.isRinging)
+        assertEquals("2026-12-26T07:00", phone.dayAndTime(FireKind.MAIN, 1))
+    }
+
+    @Test
+    fun anAlarmFiredFarTooEarlyStillRingsAtItsTime() {
+        phone.set(daily)
+        phone.registered.clear()
+        phone.engine.fire(FireKind.MAIN, 1)
+        assertFalse(phone.isRinging)
+        phone.passUntil("07:00")
+        assertTrue(phone.isRinging)
+        assertEquals("2026-12-26T07:00", phone.dayAndTime(FireKind.MAIN, 1))
+    }
+
     // --- Finding 16: three rounds instead of one -----------------------------------------------
 
     @Test

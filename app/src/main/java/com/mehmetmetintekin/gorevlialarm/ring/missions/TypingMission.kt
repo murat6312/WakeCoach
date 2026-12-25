@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -19,8 +20,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -35,7 +38,7 @@ private fun requiredPhrases(difficulty: Difficulty): Int = when (difficulty) {
 }
 
 @Composable
-fun TypingMission(alarmKey: Int, difficulty: Difficulty, onTyping: () -> Unit, onSuccess: () -> Unit) {
+fun TypingMission(alarmKey: Int, difficulty: Difficulty, low: Boolean, onTyping: () -> Unit, onSuccess: () -> Unit) {
     val allPhrases = stringArrayResource(R.array.motivation_phrases)
     // Seed + index survive rotation/process death; the phrase order re-derives from the seed.
     val seed = rememberSaveable(alarmKey, key = "typing_seed") { Random.nextLong() }
@@ -57,6 +60,15 @@ fun TypingMission(alarmKey: Int, difficulty: Difficulty, onTyping: () -> Unit, o
         }
     }
 
+    // On its side a phone has about 100 dp left above the keyboard. The phrase and the box must
+    // both fit there, or there is nothing to copy from.
+    val density = LocalDensity.current
+    fun fitted(style: TextStyle): TextStyle {
+        if (!low) return style
+        val size = with(density) { minOf(style.fontSize.toDp(), 20.dp).toSp() }
+        return style.copy(fontSize = size, lineHeight = size * 1.2f)
+    }
+
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = stringResource(R.string.typing_progress, index + 1, phrases.size),
@@ -65,10 +77,10 @@ fun TypingMission(alarmKey: Int, difficulty: Difficulty, onTyping: () -> Unit, o
         Spacer(Modifier.height(12.dp))
         Text(
             text = "“${phrases[index]}”",
-            style = MaterialTheme.typography.titleLarge,
+            style = fitted(MaterialTheme.typography.titleLarge),
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(if (low) 8.dp else 20.dp))
         OutlinedTextField(
             value = input,
             onValueChange = {
@@ -78,6 +90,7 @@ fun TypingMission(alarmKey: Int, difficulty: Difficulty, onTyping: () -> Unit, o
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { check() }),
+            textStyle = fitted(LocalTextStyle.current),
             isError = isError,
             supportingText = if (isError) {
                 { Text(stringResource(R.string.typing_mismatch)) }

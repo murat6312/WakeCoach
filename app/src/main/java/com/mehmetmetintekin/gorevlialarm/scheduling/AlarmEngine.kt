@@ -137,11 +137,18 @@ class AlarmEngine(
                 val alarm = store.get(alarmId)
                 if (alarm == null && alarmId != TEST_ALARM_ID) return
                 if (current?.alarmId == alarmId && !isStale(current)) return ring(current)
+                val due = if (kind == FireKind.MAIN) planned[alarmId] else snoozes[alarmId]
+                if (alarm != null) {
+                    // When the clock jumps over an alarm, the system fires it and reports the new
+                    // clock at the same time. If restore() was first, there is nothing left to do;
+                    // taking it for tomorrow's alarm would cost tomorrow's.
+                    if (due == null && (kind == FireKind.SNOOZE || !alarm.enabled)) return
+                    if (due != null && due > millis() + SOON_MS) return phone.register(kind, alarmId, due)
+                }
                 if (current != null) {
                     finish(current, if (isStale(current)) Outcome.TIMED_OUT else Outcome.REPLACED, silence = false)
                 }
 
-                val due = if (kind == FireKind.MAIN) planned[alarmId] else snoozes[alarmId]
                 snoozes = snoozes - alarmId
                 planned = planned - alarmId
                 // Save what follows first, whatever happens to this ring: a repeating alarm
