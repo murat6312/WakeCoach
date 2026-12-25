@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -67,18 +68,23 @@ private const val MAX_DIGITS = 5 // the largest answer has four
 @Composable
 fun MathMission(alarmKey: Int, difficulty: Difficulty, low: Boolean, onSuccess: () -> Unit) {
     // Seed + solved-count survive rotation/process death; the current problem re-derives
-    // deterministically from them, so progress is never lost mid-mission.
-    val seed = rememberSaveable(alarmKey) { Random.nextLong() }
+    // deterministically from them, so progress is never lost mid-mission. Named keys: turning
+    // the phone moves the mission to another place in the layout, which would lose them.
+    val seed = rememberSaveable(alarmKey, key = "math_seed") { Random.nextLong() }
     val total = remember { requiredSolves(difficulty) }
-    var solved by rememberSaveable(alarmKey) { mutableIntStateOf(0) }
+    var solved by rememberSaveable(alarmKey, key = "math_solved") { mutableIntStateOf(0) }
     val problem = remember(seed, solved) { generateProblem(difficulty, Random(seed + solved)) }
-    var input by rememberSaveable(alarmKey) { mutableStateOf("") }
-    var isError by rememberSaveable(alarmKey) { mutableStateOf(false) }
+    var input by rememberSaveable(alarmKey, key = "math_input") { mutableStateOf("") }
+    var isError by rememberSaveable(alarmKey, key = "math_error") { mutableStateOf(false) }
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // One line for both, so a wrong answer does not move the keys under the finger.
         Text(
-            text = stringResource(R.string.math_progress, solved + 1, total),
+            text = if (isError) stringResource(R.string.math_wrong_answer) else stringResource(R.string.math_progress, solved + 1, total),
             style = MaterialTheme.typography.labelLarge,
+            color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
         )
         Spacer(Modifier.height(if (low) 4.dp else 12.dp))
         Text(
@@ -86,13 +92,6 @@ fun MathMission(alarmKey: Int, difficulty: Difficulty, low: Boolean, onSuccess: 
             style = MaterialTheme.typography.displaySmall,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        // Always takes its line, so a wrong answer does not move the keys under the finger.
-        Text(
-            text = if (isError) stringResource(R.string.math_wrong_answer) else "",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
         )
         Spacer(Modifier.height(if (low) 4.dp else 12.dp))
         DigitPad(
@@ -128,6 +127,11 @@ private fun DigitPad(
 ) {
     val erase = stringResource(R.string.math_erase)
     val check = stringResource(R.string.mission_check)
+    // Follows the user's text size, but never outgrows the key: all twelve must stay in view.
+    val size = with(LocalDensity.current) {
+        minOf(MaterialTheme.typography.titleLarge.fontSize.toDp(), keyHeight * 0.55f).toSp()
+    }
+    val style = MaterialTheme.typography.titleLarge.copy(fontSize = size, lineHeight = size * 1.2f)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (row in listOf("123", "456", "789", "<0>")) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -135,13 +139,13 @@ private fun DigitPad(
                     val modifier = Modifier.weight(1f).heightIn(min = keyHeight)
                     when (key) {
                         '<' -> FilledTonalButton(onErase, modifier.semantics { contentDescription = erase }) {
-                            Text("⌫", style = MaterialTheme.typography.titleLarge)
+                            Text("⌫", style = style)
                         }
                         '>' -> Button(onCheck, modifier.semantics { contentDescription = check }, enabled = canCheck) {
-                            Text("✓", style = MaterialTheme.typography.titleLarge)
+                            Text("✓", style = style)
                         }
                         else -> FilledTonalButton({ onDigit(key) }, modifier) {
-                            Text(key.toString(), style = MaterialTheme.typography.titleLarge)
+                            Text(key.toString(), style = style)
                         }
                     }
                 }

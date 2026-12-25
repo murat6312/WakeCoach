@@ -38,13 +38,13 @@ private fun requiredPhrases(difficulty: Difficulty): Int = when (difficulty) {
 fun TypingMission(alarmKey: Int, difficulty: Difficulty, onTyping: () -> Unit, onSuccess: () -> Unit) {
     val allPhrases = stringArrayResource(R.array.motivation_phrases)
     // Seed + index survive rotation/process death; the phrase order re-derives from the seed.
-    val seed = rememberSaveable(alarmKey) { Random.nextLong() }
+    val seed = rememberSaveable(alarmKey, key = "typing_seed") { Random.nextLong() }
     val phrases = remember(seed) {
         allPhrases.toList().shuffled(Random(seed)).take(requiredPhrases(difficulty))
     }
-    var index by rememberSaveable(alarmKey) { mutableIntStateOf(0) }
-    var input by rememberSaveable(alarmKey) { mutableStateOf("") }
-    var isError by rememberSaveable(alarmKey) { mutableStateOf(false) }
+    var index by rememberSaveable(alarmKey, key = "typing_index") { mutableIntStateOf(0) }
+    var input by rememberSaveable(alarmKey, key = "typing_input") { mutableStateOf("") }
+    var isError by rememberSaveable(alarmKey, key = "typing_error") { mutableStateOf(false) }
 
     fun check() {
         if (!phraseMatches(input, phrases[index])) {

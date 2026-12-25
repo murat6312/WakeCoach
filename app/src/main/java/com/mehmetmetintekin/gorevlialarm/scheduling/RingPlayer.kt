@@ -85,12 +85,14 @@ class RingPlayer(
     }
 
     private fun raiseVolume() {
+        // In total silence the phone reports 0 and ignores changes. Taking that 0 for the
+        // user's own volume would leave the alarm quiet for good.
+        if (audio.isStreamMute(AudioManager.STREAM_ALARM)) return
         val current = audio.getStreamVolume(AudioManager.STREAM_ALARM)
         val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
         if (current >= max) return
         // On disk before the change, so even a killed process can put it back.
         if (state.get(KEY_VOLUME) == null) state.put(KEY_VOLUME, current.toString())
-        // Refused in some Do Not Disturb modes; the reliability check warns about those.
         runCatching { audio.setStreamVolume(AudioManager.STREAM_ALARM, max, 0) }
     }
 

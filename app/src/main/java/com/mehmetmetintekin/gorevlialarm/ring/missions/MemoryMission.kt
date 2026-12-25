@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mehmetmetintekin.gorevlialarm.R
@@ -48,9 +49,9 @@ fun MemoryMission(alarmKey: Int, difficulty: Difficulty, gridSide: Dp, onSuccess
     val config = remember { configFor(difficulty) }
     // Seed + round + patternKey survive rotation/process death; the pattern re-derives
     // deterministically, and the reveal phase simply replays after recreation.
-    val seed = rememberSaveable(alarmKey) { Random.nextLong() }
-    var round by rememberSaveable(alarmKey) { mutableIntStateOf(1) }
-    var patternKey by rememberSaveable(alarmKey) { mutableIntStateOf(0) }
+    val seed = rememberSaveable(alarmKey, key = "memory_seed") { Random.nextLong() }
+    var round by rememberSaveable(alarmKey, key = "memory_round") { mutableIntStateOf(1) }
+    var patternKey by rememberSaveable(alarmKey, key = "memory_pattern") { mutableIntStateOf(0) }
     val pattern = remember(seed, patternKey) {
         (0 until config.gridSize * config.gridSize)
             .shuffled(Random(seed + patternKey))
@@ -79,6 +80,7 @@ fun MemoryMission(alarmKey: Int, difficulty: Difficulty, gridSide: Dp, onSuccess
                 stringResource(R.string.memory_repeat)
             },
             style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(16.dp))
 
