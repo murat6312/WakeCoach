@@ -285,6 +285,17 @@ class AlarmEngineTest {
     }
 
     @Test
+    fun movingTheClockBackWhileItRingsKeepsTheCheckClose() {
+        phone.set(daily)
+        phone.passUntil("07:00")
+        phone.now = phone.now.minusMinutes(60)
+        phone.engine.restore()
+        phone.killProcess()
+        phone.pass(Duration.ofSeconds(10))
+        assertTrue(phone.isRinging)
+    }
+
+    @Test
     fun switchingThePhoneOffIsNoEscape() {
         phone.set(once)
         phone.passUntil("07:02")

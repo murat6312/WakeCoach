@@ -201,7 +201,8 @@ class AlarmEngine(
 
     private fun restoreSession() {
         val current = _session.value ?: return
-        if (phone.isRinging) return
+        // Set anew: after the clock was moved back, the next check would be hours away.
+        if (phone.isRinging) return phone.register(FireKind.WATCH, current.alarmId, millis() + WATCH_MS)
         when {
             isStale(current) -> {
                 finish(current, Outcome.TIMED_OUT)
