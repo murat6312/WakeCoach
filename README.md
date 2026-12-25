@@ -2,9 +2,9 @@
 
 **An Android alarm clock that keeps ringing until you prove you are awake by solving a wake-up mission.**
 
-A common way to oversleep is not sleeping through the alarm but switching it off half-asleep and going back to bed. WakeCoach removes the easy off switch. When an alarm fires, a full-screen ring screen appears (also over the lock screen), the sound loops on the alarm stream, and the Back button does nothing. The alarm only stops when you solve the mission configured for it (math, memory or typing), when you use the optional 5-minute snooze, or after a 10-minute safety timeout.
+A common way to oversleep is not sleeping through the alarm but switching it off half-asleep and going back to bed. WakeCoach removes the easy off switch. When an alarm fires, a full-screen ring screen appears (also over the lock screen), the sound loops on the alarm stream, and the Back button and the volume keys do nothing. The alarm only stops when you solve the mission configured for it (math, memory or typing) or, if you allowed it, snooze for 5 minutes. For emergencies there is a 30-second hold. Left alone, it rings for 10 minutes three times with 5-minute breaks, then leaves a "missed" notice.
 
-The second focus is reliability. "My alarm didn't ring" is the top complaint in reviews of the leading challenge-alarm app, so the scheduling and ringing path is built on Android's exact-alarm, full-screen-intent, foreground-service and Direct Boot APIs, and the app actively checks the device settings that can silently break an alarm. The planned signature feature is a recorded coach voice; in this version the Coach sound pack is still a placeholder tone.
+The second focus is reliability. "My alarm didn't ring" is the top complaint in reviews of the leading challenge-alarm app. So a ringing alarm is saved on disk and survives a killed process, a restart and a locked phone; the app checks the settings that can silence it; and it keeps a record of the last 30 alarms, so whether it rang on time is a fact and not a guess. The planned signature feature is a recorded coach voice; in this version the Coach sound pack is still a placeholder tone.
 
 **Status:** v0.1.0 · Android only (Kotlin, Jetpack Compose) · pre-release, not yet available on Google Play.
 
@@ -19,9 +19,10 @@ Captured on an Android 16 emulator (1080×2400, dark theme, English locale, 12-h
 <table>
   <tr>
     <td align="center"><img src="docs/screenshots/onboarding-welcome.png" width="190" alt="Onboarding welcome screen"/><br/><sub>Onboarding</sub></td>
-    <td align="center"><img src="docs/screenshots/onboarding-checks.png" width="190" alt="Reliability permission checklist with one warning"/><br/><sub>Reliability checklist</sub></td>
+    <td align="center"><img src="docs/screenshots/onboarding-checks.png" width="190" alt="Reliability checks in the onboarding"/><br/><sub>Reliability checks</sub></td>
     <td align="center"><img src="docs/screenshots/alarm-list.png" width="190" alt="Alarm list with three alarms"/><br/><sub>Alarm list</sub></td>
     <td align="center"><img src="docs/screenshots/alarm-edit.png" width="190" alt="Alarm editor"/><br/><sub>Alarm editor</sub></td>
+    <td align="center"><img src="docs/screenshots/will-it-ring.png" width="190" alt="Reliability checks and the record of the last alarms"/><br/><sub>"Will it ring?"</sub></td>
   </tr>
 </table>
 
@@ -49,17 +50,18 @@ Each alarm has one mission and one difficulty level.
 | **Memory** | 3×3 grid, 3 cells, 1 round | 4×4 grid, 4 cells, 2 rounds | 4×4 grid, 6 cells, 3 rounds |
 | **Typing** | 1 phrase | 2 phrases | 3 phrases |
 
-- **Math:** answers are always positive integers, so a numeric keypad without a minus key is never a problem. A wrong answer clears the field.
-- **Memory:** the pattern is shown for 1.8 seconds, then the user taps the cells from memory. A wrong tap restarts the round with a new pattern.
-- **Typing:** phrases are drawn from a set of six original motivational lines (localized in English and Turkish). The comparison ignores letter case and extra whitespace.
-- **Progress survives rotation and process death.** Problems, patterns and phrases are derived from a saved random seed, and the progress counter is kept in `rememberSaveable`, so rotating the phone mid-mission does not reset it.
+- **Math:** the mission has its own large digit pad, so the phone's keyboard never covers it. Answers are always positive integers. A wrong answer clears the field.
+- **Memory:** the pattern is shown for 1.8 seconds, then the user taps the cells from memory. A wrong tap restarts the round with a new pattern. With a screen reader on, math takes its place, because a pattern that flashes cannot be explored by ear.
+- **Typing:** phrases are drawn from a set of six original motivational lines (localized in English and Turkish). The comparison is kind to a sleepy thumb: letter case, extra spaces, punctuation and the special letters of Turkish do not matter.
+- **Every window size.** The screen has two columns when the window is wide, and everything stays reachable in landscape, on tablets, on foldables and with the largest font.
+- **Progress survives rotation and process death.** Problems, patterns and phrases are derived from a saved random seed, and the progress is saved with it.
 
 ### Alarm options
 
 - Time picker that follows the device's 12/24-hour setting (also used in the alarm list).
-- Repeat days (Monday to Sunday). An alarm with no repeat days is a one-time alarm and switches itself off when it fires.
+- Repeat days (Monday to Sunday). An alarm with no repeat days is a one-time alarm: it keeps the day it was set for and switches itself off when it fires.
 - Three sound packs, **Classic**, **Hardcore** and **Coach**, each with a preview button in the editor. They are 4-second WAV files in `res/raw` that loop while ringing; the Coach pack is currently a placeholder tone, not a recorded voice.
-- **Ring at maximum volume:** raises the alarm stream to its maximum while ringing and restores the previous level afterwards.
+- **Ring at maximum volume:** raises the alarm stream to its maximum while ringing, keeps it there, and gives the user's own level back afterwards.
 - **Vibrate** on/off.
 - **Allow snooze** (off by default): shows a "Snooze (5 min)" button on the ring screen.
 - Optional label (up to 40 characters).
@@ -67,8 +69,9 @@ Each alarm has one mission and one difficulty level.
 
 ### App
 
-- Three-step onboarding: welcome → reliability checklist → 15-second test alarm.
-- Alarm list sorted by time, with an enable switch, delete button and a summary line (label · days · mission). A warning banner appears while any of the fixable reliability checks (notifications, full-screen intents, exact alarms, battery optimization) is failing.
+- Three-step onboarding: welcome → reliability checks → 15-second test alarm.
+- Alarm list sorted by time, with an enable switch, delete button and a summary line (label · days · mission). A banner appears when something can keep the alarm from being heard, and only then.
+- **"Will it ring?"** shows every check with what it means, the steps for the user's phone brand, and the last 30 alarms with how many rang on time.
 - English and Turkish UI. Day names come from the device locale.
 - Light and dark theme follow the system; the ring screen is always dark.
 - No ads, no account and no network access: the manifest does not request `INTERNET`.
@@ -77,57 +80,47 @@ Each alarm has one mission and one difficulty level.
 
 ## How it works
 
-The alarm lifecycle from saving an alarm to stopping it:
+One class, `AlarmEngine`, decides everything: when an alarm rings, what happens next and what is remembered. It writes to disk before it returns, so the process may die at any point. It reaches the phone only through a small `Phone` interface; `AndroidPhone` is the real one, and the unit tests use a fake phone to play whole nights in milliseconds.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor User
-    participant Edit as AlarmEditViewModel
-    participant Sched as AlarmScheduler
+    participant UI as List and editor
+    participant Eng as AlarmEngine
     participant AM as AlarmManager
-    participant Rcv as AlarmReceiver
     participant Svc as AlarmRingService
     participant Ring as RingActivity
 
-    User->>Edit: Save alarm in the editor
-    Edit->>Sched: schedule(alarm)
-    Sched->>AM: setAlarmClock(triggerAt, PendingIntent)
-    Note over AM: Exact delivery, also in Doze
-    AM->>Rcv: Broadcast with alarm id
-    Rcv->>Svc: startForegroundService(alarm id)
-    activate Svc
-    Svc->>Svc: startForeground (mediaPlayback) with a full-screen-intent notification
-    Svc->>Ring: Full-screen intent opens the ring screen
-    Svc->>Svc: Wake lock, arm 10 min timeout
-    Svc->>Svc: Load alarm from DPS mirror, reschedule repeating or disable one-time alarm
-    Svc->>Svc: Loop sound pack on alarm stream, vibrate
-    Svc->>Ring: Direct activity start attempt
-    Ring->>User: Ring screen over lock screen, Back disabled
-    alt Mission solved
-        User->>Ring: Solve mission
-        Ring->>Svc: ACTION_STOP (alarm id)
-    else Snooze, if enabled for this alarm
-        User->>Ring: Tap Snooze
-        Ring->>Svc: ACTION_SNOOZE (alarm id)
-        Svc->>Sched: scheduleSnooze(alarm id)
-        Sched->>AM: setAlarmClock(now + 5 min)
-    else Nothing solved within 10 minutes
-        Svc->>Svc: Safety timeout
-        Svc-->>User: Alarm timed out notification
+    User->>UI: Save the alarm
+    UI->>Eng: save(alarm)
+    Eng->>AM: setAlarmClock (exact, also in Doze)
+    AM->>Eng: AlarmReceiver: fire(MAIN)
+    Eng->>Eng: Set the next day, or switch a one-time alarm off, then open a session
+    Eng->>AM: A check 8 seconds from now
+    Eng->>Svc: Start the sound
+    Svc->>Ring: Full-screen intent opens the mission
+    loop Every 8 seconds while it rings
+        AM->>Eng: Still alive? If the process died, ring again
     end
-    Svc->>Svc: Stop audio and vibration, restore volume, stopForeground, stopSelf
-    Svc-->>Ring: RING_STOPPED broadcast, ring screen closes if still open
-    deactivate Svc
+    alt Mission solved
+        Ring->>Eng: solved()
+    else Snoozed, if this alarm allows it
+        Ring->>Eng: snooze(), rings again in 5 minutes
+    else Emergency stop held for 30 seconds
+        Ring->>Eng: emergencyStop()
+    else Nobody answers for 10 minutes
+        Eng->>AM: 5 minute break, then the next round (3 rounds)
+    end
+    Eng->>Svc: Stop, give the volume back
+    Eng->>Eng: Add a line to the record of the last 30 alarms
 ```
 
-Step by step:
-
-1. **Scheduling.** Saving in the editor goes through `AlarmEditViewModel`, which stores the alarm and calls `AlarmScheduler`. The scheduler computes the next trigger time (`Alarm.nextTriggerAt()`) and registers it with `AlarmManager.setAlarmClock()`. The system then shows its next-alarm indicator, and tapping it opens the app.
-2. **Firing.** `AlarmManager` delivers a broadcast to `AlarmReceiver`, which immediately starts `AlarmRingService` as a foreground service.
-3. **Ringing.** The service calls `startForeground` with type `mediaPlayback` and a notification that carries the full-screen intent, takes a partial wake lock and arms a 10-minute timeout. It then reads the alarm from the device-protected mirror (so this works before the first unlock), advances its persisted state (repeating alarms are rescheduled, one-time alarms are disabled), starts looping playback with `USAGE_ALARM`, updates the notification with the alarm label and also tries to start the ring screen directly.
-4. **Ring screen.** `RingActivity` shows over the lock screen, turns the screen on, keeps it on, disables Back and renders the mission for the alarm.
-5. **Stopping.** Solving the mission sends `ACTION_STOP`; snoozing sends `ACTION_SNOOZE`, which schedules a new `setAlarmClock` alarm 5 minutes later. Both carry the alarm id, so a stale command for a different alarm never stops the one that is currently ringing. If nothing happens for 10 minutes, the service stops on its own and posts an "Alarm timed out" notification. In every case it broadcasts `ACTION_RING_STOPPED` so the ring screen closes.
+- **A session, not a service, is what rings.** The session (which alarm, which round) is on disk. The service reads it and makes the sound; the ring screen shows it. If either dies, the session is still there and brings them back.
+- **Rounds.** An alarm nobody answers rings for 10 minutes, rests for 5 and does so three times. Then it stops and leaves a "missed" notice.
+- **Late is better than never, up to a point.** If the phone was off or restarting at the alarm time, the alarm still rings when it is at most 10 minutes late. After that it does not wake anyone at the wrong hour: a notice says it was missed.
+- **While solving, it gets quieter.** Touching the mission lowers the sound for a few seconds and pauses the vibration. Stop touching, and it is loud again.
+- **Emergency stop.** Holding the line at the bottom for 30 seconds ends the alarm without the mission, for someone who is ill, driving or calling for help. A screen reader starts and stops the same countdown with a double tap.
 
 ---
 
@@ -137,24 +130,34 @@ An alarm app is only useful if it rings. These are the mechanisms in the current
 
 | Mechanism | Where | What it protects against |
 |---|---|---|
-| `AlarmManager.setAlarmClock()` | `AlarmScheduler` | Late or batched delivery in Doze. Alarm-clock alarms fire exactly and allow starting a foreground service from the background at fire time. |
-| `USE_EXACT_ALARM` (API 33+), `SCHEDULE_EXACT_ALARM` (API 31–32 only) | `AndroidManifest.xml` | Losing exact-alarm access. On Android 13+ the permission is granted at install for alarm-clock apps. On 12/12L, if the user revokes it, scheduling falls back to `setAndAllowWhileIdle` so the alarm still fires (inexactly) and the reliability check flags the problem. |
-| Foreground service (`mediaPlayback`) + partial wake lock | `AlarmRingService` | The process or CPU being suspended while the alarm is ringing. |
-| Full-screen intent + `showWhenLocked` / `turnScreenOn` | `AlarmRingService`, `RingActivity` | The ring screen not appearing on a locked or sleeping phone. The service also attempts a direct activity start, which covers the case where the phone is unlocked and in use. |
-| `START_REDELIVER_INTENT` | `AlarmRingService` | The process being killed mid-ring. The system restarts the service with the original alarm id and ringing resumes. Repeated starts for the alarm that is already ringing do not restart the audio. |
-| Direct Boot support | `BootReceiver`, `DirectBootCache`, `directBootAware` components | A reboot overnight. `LOCKED_BOOT_COMPLETED` re-registers alarms from a copy in device-protected storage (`DirectBootCache`), so they ring on the lock screen before the first unlock. |
-| Rescheduling on system events | `BootReceiver` | Lost or shifted alarms. All enabled alarms are re-registered on `BOOT_COMPLETED`, `LOCKED_BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIME_SET`, `TIMEZONE_CHANGED` and `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`. Re-registering leaves a pending snooze in place. |
-| Re-registration on app open | `MainActivity.onStart()`, `AlarmScheduler.scheduleAll()` | An alarm that shows as "on" but is no longer registered with the system: after a force stop, an OEM "deep sleep" list, or a backup restored onto a new phone. Every time the app comes to the front, all enabled alarms are registered again. |
-| State advanced at fire time | `AlarmRingService` | Stale data if the app is killed during the ring. Repeating alarms are rescheduled and one-time alarms disabled before playback starts; the step is idempotent on redelivery. |
-| Audio fallback chain | `AlarmRingService.createPlayer()` | A missing or broken sound. Order: selected pack → device default alarm sound → vibration. Playback errors during the ring switch to vibration, and any failure while preparing the ring falls back to vibration instead of crashing. |
-| Corrupted-store recovery | `AlarmRepository.decodeOrRecover()` | Losing all alarms to a corrupt DataStore entry. If the JSON cannot be decoded, the device-protected mirror is used instead of an empty list. |
-| Background-start fallback | `AlarmReceiver` | The foreground service not being allowed to start (inexact fallback path on API 31–32). The receiver posts a full-screen notification instead, and `RingActivity` starts the service from the foreground. |
-| `ReliabilityChecker` | `reliability/`, onboarding, alarm list | Settings that silently block alarms. Five checks: notifications (including the alarm channel's importance), full-screen intents (API 34+), exact alarms (API 31+), battery optimization, and manufacturer autostart. Each line states the current state ("Notifications allowed" or "Notifications not allowed"). Each check that is not OK has an "Open" button that goes to the matching system settings screen (on Android 13+, the first tap on the notifications check in onboarding shows the runtime permission prompt instead). |
-| Onboarding test alarm | `OnboardingScreen`, `AlarmScheduler.scheduleTestAlarm()` | Finding out the setup is broken on the first real morning. A 15-second test alarm runs the full ring flow before the first real alarm. |
-| OEM battery-killer guidance | `ReliabilityChecker` | Manufacturer task killers. On Xiaomi, Huawei, Honor, Oppo, Vivo, OnePlus and Meizu devices the checklist shows manual instructions (enable Autostart, remove battery limits) and opens the app's settings page. |
-| Bounded ringing | `AlarmRingService` | An unattended phone ringing forever. Ringing stops after 10 minutes and the user is told the alarm timed out. |
+| `AlarmManager.setAlarmClock()` | `AndroidPhone` | Late or batched delivery in Doze. It also carries the right to start the ringing service from the background. |
+| `USE_EXACT_ALARM` (API 33+), `SCHEDULE_EXACT_ALARM` (API 31–32) | `AndroidManifest.xml` | Losing exact alarms. On Android 12, where the user can revoke the permission, the alarm falls back to an inexact one and the app says what to fix. |
+| One alarm list in device-protected storage, with a backup copy | `AlarmStore` | A restart overnight: the list is readable before the first unlock. There is no second copy to fall out of step. A damaged file falls back to the backup, and one unreadable alarm does not take the others with it. |
+| Everything is put back on restart, update, clock change and app open | `AlarmEngine.restore()` | Lost alarms and lost snoozes, including after a force stop or on a new phone. |
+| A one-time alarm remembers its day | `Alarm.day` | An alarm for today turning into one for tomorrow after a restart or a clock change. |
+| Next time computed by comparing instants | `Alarm.nextTriggerAt()` | The hour that is skipped or repeated when the clocks change. |
+| A check every 8 seconds while ringing | `AlarmEngine`, `FireKind.WATCH` | A killed process. The system alone waits up to a minute before it restarts a service. |
+| Repeated crashes only end the process | `WakeCoachApp` | After a second crash within two minutes Android shows "keeps stopping" and delivers nothing more to the app; the alarm would go silent for good. |
+| An alarm that was already handled is not handled twice | `AlarmEngine.fire()` | A clock that jumps over an alarm: the system fires it and reports the new clock at once, which used to cost the next day's alarm. |
+| Volume checked every second | `RingPlayer` | Turning the alarm down with the volume panel. The side keys do nothing on the ring screen. The user's own volume is on disk, so it comes back even after a crash. |
+| Two outputs | `RingPlayer` | Headphones left plugged in: the speaker rings too, and the headphones never get the full volume. During a phone call there is only a quiet hint and vibration. |
+| Vibration marked as an alarm | `RingPlayer` | Battery saver and Do Not Disturb, which mute unmarked vibration. |
+| Fallback sounds | `RingPlayer` | A broken sound: chosen pack, then the phone's own alarm sound, then vibration. |
+| The mission comes first when the app is opened | `MainActivity` | No way to the mission when notifications are off or the ring screen was left. |
+| Record of the last 30 alarms | `AlarmEngine.history` | "It did not ring" without a way to check. It stays on the phone; the user can share it. |
 
-Known platform limit: **Force stop** in system settings cancels all of an app's alarms. This applies to every Android alarm app and cannot be prevented. WakeCoach registers them again the next time it is opened; until then they will not ring.
+### "Will it ring?"
+
+This screen is one tap away from the alarm list and also part of the onboarding.
+
+| Check | If it is not fine | Banner on the list |
+|---|---|---|
+| Notifications, full-screen alarm, exact alarms | Blocks the alarm or its screen | Red |
+| Do Not Disturb silencing alarms, alarm volume too low for an alarm that does not raise it | The alarm may go unheard | Calmer colour |
+| Battery limits | A recommendation: `setAlarmClock` alarms ring without it | None |
+| The phone brand's own limits (Samsung; Xiaomi, Redmi, POCO; Oppo, Realme, OnePlus; vivo; Huawei, Honor; Tecno, Infinix) | "Check it yourself" with numbered steps for that brand. No app can read these settings, so there is never a green tick | None |
+
+Known platform limits: **Force stop** in system settings cancels all of an app's alarms until the app is opened again. In total silence, Android mutes alarms, and the app can only warn. Both apply to every alarm app.
 
 ---
 
@@ -162,65 +165,52 @@ Known platform limit: **Force stop** in system settings cancels all of an app's 
 
 Single-module app written in Kotlin with Jetpack Compose and Material 3.
 
-- **MVVM:** the alarm list and alarm editor each have a `ViewModel` (`AlarmListViewModel`, `AlarmEditViewModel`, defined next to their screens) that talks to the repository and scheduler. Onboarding and the ring screen keep their small UI state in Compose (`rememberSaveable`).
-- **Manual dependency injection:** `AppContainer` (in `WakeCoachApp.kt`) creates `AlarmRepository`, `AlarmScheduler` and `PremiumGate` once per process. Activities, receivers and the service get it through `WakeCoachApp.container(context)`. There is no DI framework.
-- **Persistence:** Preferences DataStore stores the alarm list as JSON (kotlinx.serialization) and the onboarding flag; a premium flag is read but not yet written. Every alarm write also updates `DirectBootCache` (SharedPreferences in device-protected storage) inside the same DataStore `edit` block.
-- **Navigation:** Navigation Compose with two routes, `list` and `edit/{alarmId}` (`-1` means a new alarm). `MainActivity` shows onboarding until it is completed.
-- **Ring path outside navigation:** `RingActivity` is a separate `singleInstance` activity with an empty task affinity, excluded from Recents, so it can appear over the lock screen independently of the main UI. A second alarm firing while one is ringing arrives through `onNewIntent` and restarts the mission for the new alarm.
+- **`AlarmEngine`** holds all the rules and has no Android code. It gets its storage, its clock and the phone from outside.
+- **`AlarmStore`** keeps the alarm list as JSON (kotlinx.serialization) and offers it as a `StateFlow`. The screens read it directly and send every change through the engine.
+- **`DeviceFile`** (SharedPreferences in device-protected storage) is under both. The alarm list is backed up to a new phone; the engine's state belongs to this phone and is not.
+- **Manual dependency injection:** `AppContainer` in `WakeCoachApp.kt` creates these once per process.
+- **`AppPrefs`** (Preferences DataStore) holds the onboarding flag and the premium flag, which nothing sets yet.
+- **Navigation:** Navigation Compose with three routes: `list`, `edit/{alarmId}` (`-1` means a new alarm) and `reliability`.
+- **Ring path outside navigation:** `RingActivity` is a separate `singleInstance` activity, excluded from Recents, so it can appear over the lock screen on its own.
 
 ```mermaid
 flowchart TB
-    subgraph UI["ui (Jetpack Compose)"]
-        MA["MainActivity<br/>NavHost"]
-        ONB[OnboardingScreen]
-        LIST["AlarmListScreen<br/>AlarmListViewModel"]
-        EDIT["AlarmEditScreen<br/>AlarmEditViewModel"]
+    subgraph UI["ui"]
+        MA["MainActivity"]
+        LIST["Alarm list, editor"]
+        RELUI["Will it ring?, onboarding"]
     end
     subgraph RING["ring"]
-        RA[RingActivity]
-        MIS["Math, Memory, Typing<br/>missions"]
+        RA["RingActivity, RingScreen"]
+        MIS["Math, memory, typing"]
     end
     subgraph SCHED["scheduling"]
-        SCH[AlarmScheduler]
-        REC[AlarmReceiver]
-        SVC["AlarmRingService<br/>foreground service"]
-        BOOT[BootReceiver]
+        ENG["AlarmEngine<br/>all the rules"]
+        PHONE["AndroidPhone"]
+        SVC["AlarmRingService, RingPlayer"]
+        REC["AlarmReceiver, BootReceiver"]
     end
     subgraph DATA["data"]
-        REPO["AlarmRepository<br/>DataStore"]
-        DPS["DirectBootCache<br/>device-protected storage"]
-        PG[PremiumGate]
+        STORE["AlarmStore"]
+        FILE["DeviceFile<br/>device-protected storage"]
     end
-    subgraph REL["reliability"]
-        CHK[ReliabilityChecker]
-    end
-    APP["WakeCoachApp<br/>AppContainer"]
-    SYS[["AlarmManager (system)"]]
+    CHK["ReliabilityChecker"]
+    SYS[["AlarmManager"]]
 
-    APP -.->|provides| REPO
-    APP -.->|provides| SCH
-    APP -.->|provides| PG
-    MA --> ONB
     MA --> LIST
-    MA --> EDIT
-    LIST --> REPO
-    EDIT --> REPO
-    LIST --> SCH
-    EDIT --> SCH
-    ONB --> CHK
-    LIST --> CHK
-    ONB -->|test alarm| SCH
-    REPO -->|write-through| DPS
-    SCH -->|setAlarmClock| SYS
-    SYS -->|fires| REC
-    REC --> SVC
-    SVC -->|full-screen intent| RA
-    RA --> MIS
-    RA -->|STOP / SNOOZE| SVC
-    SVC -->|read alarm| DPS
-    SVC -->|reschedule, snooze| SCH
-    BOOT -->|read alarms| DPS
-    BOOT --> SCH
+    MA --> RELUI
+    LIST --> ENG
+    LIST --> STORE
+    RELUI --> CHK
+    RELUI -->|record| ENG
+    ENG --> STORE --> FILE
+    ENG -->|session, record| FILE
+    ENG --> PHONE
+    PHONE -->|register| SYS
+    SYS -->|fires| REC --> ENG
+    PHONE -->|start, stop| SVC
+    SVC --> RA --> MIS
+    RA -->|solved, snooze, emergency stop| ENG
 ```
 
 ### Project structure
@@ -230,55 +220,40 @@ WakeCoach/
 ├── app/
 │   ├── build.gradle.kts                 App module: SDK levels, dependencies, R8 for release and staging builds
 │   ├── proguard-rules.pro               Keep rules for kotlinx.serialization
-│   ├── src/androidTest/                 Instrumented tests (run on a device or emulator)
 │   ├── src/test/                        Unit tests (run on the computer)
+│   ├── src/androidTest/                 Instrumented tests (run on an emulator)
 │   └── src/main/
-│       ├── AndroidManifest.xml          Permissions, Direct Boot aware components, boot receiver
+│       ├── AndroidManifest.xml          Permissions, Direct Boot aware components, backup rules
 │       ├── java/com/mehmetmetintekin/gorevlialarm/
-│       │   ├── WakeCoachApp.kt          Application class, AppContainer, alarm notification channel
-│       │   ├── MainActivity.kt          Onboarding gate, Navigation Compose host (list, edit), re-registers alarms on open
+│       │   ├── WakeCoachApp.kt          Application class, AppContainer, notification channels
+│       │   ├── MainActivity.kt          Onboarding gate, navigation, restores alarms when opened
 │       │   ├── data/
-│       │   │   ├── Alarm.kt             Alarm model (@Serializable), enums, next-trigger calculation
-│       │   │   ├── AlarmRepository.kt   DataStore persistence, write-through mirror, corrupt-store recovery
-│       │   │   ├── DirectBootCache.kt   Alarm copy in device-protected storage, readable before unlock
+│       │   │   ├── Alarm.kt             Alarm model and next-trigger calculation
+│       │   │   ├── AlarmStore.kt        The alarm list on disk, its backup and tolerant reading
+│       │   │   ├── KeyValue.kt          Small storage interface, DeviceFile
+│       │   │   ├── AppPrefs.kt          Onboarding and premium flags
 │       │   │   ├── PremiumGate.kt       Placeholder premium gate (nothing is locked yet)
 │       │   │   └── SoundPackRes.kt      Sound pack to raw resource mapping
 │       │   ├── scheduling/
-│       │   │   ├── AlarmScheduler.kt    setAlarmClock scheduling, snooze, test alarm, cancel
-│       │   │   ├── AlarmReceiver.kt     Fire-time receiver, starts the ring service (notification fallback)
-│       │   │   ├── AlarmRingService.kt  Foreground service: audio, vibration, wake lock, notification, timeout
-│       │   │   └── BootReceiver.kt      Re-registers alarms after boot, update, time/timezone and exact-alarm permission changes
+│       │   │   ├── AlarmEngine.kt       All rules: fire, rounds, snooze, restore, record
+│       │   │   ├── AndroidPhone.kt      System alarms, ringing service, notifications
+│       │   │   ├── AlarmRingService.kt  Foreground service that rings the current session
+│       │   │   ├── RingPlayer.kt        Sound, volume, headphones, calls, vibration
+│       │   │   ├── AlarmReceiver.kt     A system alarm went off: tells the engine
+│       │   │   └── BootReceiver.kt      Restart, update, clock change: restores everything
 │       │   ├── ring/
-│       │   │   ├── RingActivity.kt      Lock-screen ring screen, hosts the mission, sends stop/snooze
-│       │   │   └── missions/
-│       │   │       ├── MathMission.kt   Arithmetic problems per difficulty
-│       │   │       ├── MemoryMission.kt Grid pattern memory game
-│       │   │       └── TypingMission.kt Type-the-phrase challenge
-│       │   ├── reliability/
-│       │   │   └── ReliabilityChecker.kt  Ring preconditions and links to the matching system settings
-│       │   └── ui/
-│       │       ├── CheckLabels.kt       Reliability check and its state to string resource mapping
-│       │       ├── edit/                AlarmEditScreen.kt: alarm editor and AlarmEditViewModel
-│       │       ├── list/                AlarmListScreen.kt: alarm list, AlarmListViewModel, reliability banner
-│       │       ├── onboarding/          OnboardingScreen.kt: welcome, reliability checklist, test alarm
-│       │       └── theme/               Theme.kt: Material 3 light and dark color schemes
-│       └── res/
-│           ├── drawable/                Vector launcher foreground and notification icon
-│           ├── mipmap-anydpi-v26/       Adaptive launcher icon
-│           ├── raw/                     Sound pack audio (classic, hardcore, coach)
-│           ├── values/                  English strings, typing phrases, themes, launcher background color
-│           ├── values-tr/               Turkish strings and typing phrases
-│           └── values-night/            Dark window theme
+│       │   │   ├── RingActivity.kt      The window over the lock screen
+│       │   │   ├── RingScreen.kt        Layout for every window size
+│       │   │   ├── EmergencyStop.kt     30-second hold
+│       │   │   └── missions/            Math (own digit pad), memory, typing
+│       │   ├── reliability/             The checks and the phone brands
+│       │   └── ui/                      List, editor, onboarding, "Will it ring?", theme
+│       └── res/                         English and Turkish texts, sounds, icons, themes
 ├── docs/
 │   ├── SES-DENEMESI.md                  Coach voice trial (Turkish): ten lines, recording and listening guide, draft voice releases
+│   ├── gorunus-secenekleri/             Four proposed looks (Turkish), waiting for a choice
 │   └── screenshots/                     Screenshots used in this README
-├── gradle/
-│   ├── libs.versions.toml               Version catalog
-│   └── wrapper/                         Gradle wrapper (Gradle 8.14)
-├── build.gradle.kts                     Root build file (plugin declarations)
-├── settings.gradle.kts                  Repositories and the :app module
-├── gradle.properties                    Gradle and AndroidX settings
-├── gradlew, gradlew.bat                 Gradle wrapper scripts
+├── gradle/                              Version catalog and Gradle wrapper (8.14)
 └── MARKET-RESEARCH.md                   Market research and go/no-go analysis (Turkish)
 ```
 
@@ -293,8 +268,8 @@ WakeCoach/
 | Android SDK | `minSdk` 26 (Android 8.0), `targetSdk` 36, `compileSdk` 36 |
 | UI | Jetpack Compose (BOM 2024.09.00), Material 3 |
 | Navigation | Navigation Compose 2.8.5 |
-| Architecture | AndroidX Lifecycle / ViewModel 2.8.7, Activity Compose 1.9.3, Core KTX 1.15.0 |
-| Persistence | DataStore Preferences 1.1.1 |
+| Architecture | AndroidX Lifecycle 2.8.7, Activity Compose 1.9.3, Core KTX 1.15.0 |
+| Persistence | SharedPreferences in device-protected storage for alarms, DataStore Preferences 1.1.1 for app flags |
 | Serialization | kotlinx.serialization JSON 1.7.3 |
 | Release build | R8 code shrinking and resource shrinking enabled |
 | Tests | JUnit 4, AndroidX Test (ext-junit 1.2.1, runner 1.6.2) |
@@ -363,30 +338,33 @@ With several devices attached, set `ANDROID_SERIAL` to the one to use. Run them 
 
 | Test | What it checks |
 |---|---|
-| `CheckLabelsTest` (unit) | A reliability check that needs action never shows the same text as when it is fine. |
-| `AlarmRegistrationTest` | An alarm saved as "on" but missing from the system (as after a force stop) is registered again as soon as the app is opened, at the right time. |
-| `StatusBarTest` | The status bar clock and battery stay readable: dark icons on the light theme, light icons on the dark theme, and before Android 15 a bar color that matches the theme. |
-
-The instrumented tests pass on Android 16 (API 36) and Android 9 (API 28) emulators.
+| `AlarmEngineTest` (unit, 30 tests) | The rules, with a fake phone: next day, one-time alarms, rounds and breaks, snooze, a process killed while ringing, a restart, being late, a wrong clock, two alarms at once, the emergency stop and the record. |
+| `AlarmTimeTest` (unit) | Next ring time, including the nights when the clocks change. |
+| `AlarmStoreTest` (unit) | Old lists are read, a damaged file falls back to its backup, one damaged alarm does not take the others with it. |
+| `RingLoudnessTest` (unit) | How loud each output is while solving, in a call and with headphones. |
+| `PhraseMatchTest` (unit) | Which typing mistakes are forgiven. |
+| `ReliabilityChecksTest`, `CheckLabelsTest` (unit) | What counts as blocking, a warning or advice; brand detection; a check that needs action never shows the same text as when it is fine. |
+| `RingingTest` | A real system alarm on the emulator: the mission opens and comes back when the app is opened, turning the phone keeps it, the volume cannot be turned down and is given back, also after total silence, vibration is marked as an alarm. |
+| `AlarmRegistrationTest` | Alarms missing from the system are registered again when the app is opened and after a restart. |
+| `StatusBarTest` | The status bar stays readable on both themes. |
 
 ### Manual test checklist
 
 Before each build that goes to testers, check:
 
-- [ ] **Onboarding test alarm:** go through onboarding, tap "Ring a test alarm in 15 seconds" and lock the phone. The screen should turn on and show the ring screen over the lock screen (Math, Medium: 2 problems), with sound at maximum alarm volume and vibration. Solving the mission stops everything.
-- [ ] **Locked screen:** set an alarm 2 minutes ahead, lock the phone and let the screen turn off. The ring screen must appear. Back does nothing; after pressing Home the sound keeps playing and the ongoing notification reopens the ring screen.
-- [ ] **App killed:** schedule an alarm, then swipe WakeCoach away from Recents. The alarm must still ring.
-- [ ] **Force stop:** schedule an alarm, force-stop WakeCoach in system settings (`adb shell am force-stop com.mehmetmetintekin.gorevlialarm`), then open the app again. `adb shell dumpsys alarm | grep -i gorevlialarm` lists the alarm again.
-- [ ] **Reboot:** schedule an alarm a few minutes ahead, reboot (`adb reboot`) and do **not** unlock. The alarm must ring on the lock screen before the first unlock. `adb shell dumpsys alarm | grep -i gorevlialarm` shows the re-registered alarm.
-- [ ] **Rotation mid-mission:** on Medium or Hard, finish one math problem, memory round or phrase, then rotate the phone. Progress must be kept (the memory pattern is shown again).
-- [ ] **Snooze:** enable "Allow snooze", let the alarm ring, tap Snooze. It must ring again about 5 minutes later.
-- [ ] **Timeout:** leave a ringing alarm alone for 10 minutes. It stops and an "Alarm timed out" notification appears.
-- [ ] **Reliability banner:** turn off notifications for WakeCoach in system settings. The alarm list shows the warning banner; Fix → Open leads to the right settings screen.
-- [ ] **Locale and time format:** switch the device to Turkish and to 12-hour time; the UI and the alarm list follow.
+- [ ] **Onboarding test alarm:** go through onboarding, tap "Ring a test alarm in 15 seconds" and lock the phone. The screen turns on and shows the ring screen over the lock screen (Math, Medium: 2 problems), at maximum alarm volume and with vibration. Solving the mission stops everything and gives the user's own volume back.
+- [ ] **Escape routes:** while it rings, press Home, swipe the notification away and press volume down twenty times. The sound goes on at the same level, and the app icon opens the mission.
+- [ ] **Force stop:** set an alarm, force-stop WakeCoach (`adb shell am force-stop com.mehmetmetintekin.gorevlialarm`), then open the app. `adb shell dumpsys alarm | grep -i gorevlialarm` lists the alarm again.
+- [ ] **Restart, still locked:** with a PIN set, restart the phone and do **not** unlock. The alarm rings. Snooze, unlock and wait 5 minutes: it rings again. Repeat with a one-time alarm: the list shows it as off afterwards.
+- [ ] **Crash while ringing:** `adb shell am crash com.mehmetmetintekin.gorevlialarm`, three or four times. The sound is back within seconds each time.
+- [ ] **Clock:** move the clock forward over an alarm by more than 10 minutes. It does not ring, a "missed" notice appears, and a repeating alarm is set for the next day, not the day after.
+- [ ] **Left alone:** it rings for 10 minutes three times with 5-minute breaks, then leaves a "missed" notice.
+- [ ] **Do Not Disturb and battery saver:** the alarm still rings and vibrates. In total silence the list shows a warning.
+- [ ] **Large font, landscape, tablet, foldable:** every key of the digit pad, all 16 memory cells and the phrase to type stay visible, also with the keyboard open. Turning the phone keeps the mission.
+- [ ] **Backup:** `adb shell bmgr backupnow com.mehmetmetintekin.gorevlialarm`, uninstall, install and open. The alarms are back and set again.
+- [ ] **Locale and theme:** Turkish and English, 12-hour and 24-hour time, light and dark theme.
 
-Last manual run (staging build, December 2026, Android 16 and Android 9 emulators): the onboarding test alarm turned the locked screen on, showed the ring screen over the lock screen with the ringing service in the foreground, and solving the math mission stopped it; after a force stop, opening the app registered the alarm again; on Android 16 a snooze was kept when the app was opened twice and rang again on time; the status bar clock and battery were readable on the light theme; the reliability lines followed the permission state in English and Turkish. Reboot and timeout were not part of this run.
-
-Earlier run (Android 16 emulator, October 2026): alarms fired at the exact second with the screen off and showed the ring screen; all three missions were solved end to end and stopped the sound; Back was blocked while ringing; rotating mid-mission kept the progress; the reliability checklist refreshed after returning from settings. Reboot, snooze and timeout were not part of this run.
+Last manual run (staging build, 25 December 2026): every line above was tried on the Android 16 emulator, except that the 10-minute rounds were left to the unit tests there. On the Android 9 emulator the escape routes, the force stop and repeated crashes were tried again. Not tried anywhere yet: a real phone call, music and headphones on a real phone, TalkBack, Android 14, and the battery managers of real Samsung, Xiaomi and Realme phones.
 
 ---
 
@@ -396,27 +374,26 @@ Earlier run (Android 16 emulator, October 2026): alarms fired at the exact secon
 |---|---|
 | `USE_EXACT_ALARM` | Exact alarms on Android 13+. Granted at install for apps whose core function is an alarm clock. |
 | `SCHEDULE_EXACT_ALARM` (`maxSdkVersion` 32) | Exact alarms on Android 12/12L, where `USE_EXACT_ALARM` does not exist. The user can revoke it, so `ReliabilityChecker` monitors it. |
-| `POST_NOTIFICATIONS` | The ringing notification, which carries the full-screen intent, and the "Alarm timed out" notice (Android 13+). Requested from the onboarding reliability checklist. |
+| `POST_NOTIFICATIONS` | The ringing notification, which carries the full-screen intent, and the "missed" notice (Android 13+). Requested from the reliability checks. |
 | `USE_FULL_SCREEN_INTENT` | Shows the ring screen over the lock screen. User-controllable on Android 14+, so it is checked. |
 | `FOREGROUND_SERVICE` | Runs `AlarmRingService` as a foreground service while ringing. |
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Required for the `mediaPlayback` foreground service type (Android 14+). |
-| `RECEIVE_BOOT_COMPLETED` | Lets `BootReceiver` re-register alarms after a reboot (`BOOT_COMPLETED` and `LOCKED_BOOT_COMPLETED`). |
+| `RECEIVE_BOOT_COMPLETED` | Lets `BootReceiver` put alarms, snoozes and a ringing alarm back after a restart (`BOOT_COMPLETED` and `LOCKED_BOOT_COMPLETED`). |
 | `WAKE_LOCK` | Keeps the CPU awake while the alarm rings. |
-| `VIBRATE` | Vibration pattern while ringing and as the last audio fallback. |
-| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Lets the battery check open the system dialog that exempts WakeCoach from battery optimization. |
+| `VIBRATE` | Vibration while ringing, during a call and as the last fallback. |
 
-Not requested: internet, location, camera, microphone, contacts, storage.
+Not requested: internet, location, camera, microphone, contacts, storage, and the battery optimization exemption. Alarm clocks are not on Google's list of apps that may ask for that exemption, and `setAlarmClock` alarms ring without it.
 
 ---
 
 ## Roadmap
 
 - **Recorded coach voice packs:** the Coach pack becomes real voice lines recorded by original voice talent or produced with commercially licensed TTS. No celebrity audio or speeches. The first step is a cheap trial: ten Turkish lines read by a volunteer and played to five people one by one. Unless at least three of them find it funny and say it would get them out of bed, the project stops. The lines, the recording and listening guide, the exact pass rule and draft voice releases are in [docs/SES-DENEMESI.md](docs/SES-DENEMESI.md) (Turkish).
-- **Subscription:** RevenueCat behind `PremiumGate`. The gate already exists, with `EXTRA_VOICE_PACKS` and `MULTI_MISSION` as premium features, but `isLocked()` currently returns `false` for everything and no screen uses it yet.
+- **Pro, a one-time purchase:** RevenueCat behind `PremiumGate`. Ringing itself is never paid. The gate already exists, with `EXTRA_VOICE_PACKS` and `MULTI_MISSION` as premium features, but `isLocked()` currently returns `false` for everything and no screen uses it yet.
 - **Google Play closed testing**, then a production release.
 - **iOS version later**, built natively on Apple's AlarmKit. On iOS the system Stop button cannot be fully blocked, so the "solve to stop" mechanic will be an approximation there.
 
-Current limitations: Android only, the Coach sound pack is a placeholder tone, few automated tests, no paywall.
+Current limitations: Android only, the Coach sound pack is a placeholder tone, no paywall, and the behaviour of Samsung, Xiaomi and similar phones has not been tried on real devices.
 
 Product and market background: [Market research (Turkish)](MARKET-RESEARCH.md), written under the earlier working title "DefinitelyWakeUp".
 
