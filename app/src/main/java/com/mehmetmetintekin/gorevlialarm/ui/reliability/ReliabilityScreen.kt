@@ -2,118 +2,88 @@ package com.mehmetmetintekin.gorevlialarm.ui.reliability
 
 import android.content.Context
 import android.content.Intent
-import android.os.Build
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mehmetmetintekin.gorevlialarm.AppContainer
 import com.mehmetmetintekin.gorevlialarm.R
+import com.mehmetmetintekin.gorevlialarm.deviceLine
 import com.mehmetmetintekin.gorevlialarm.reliability.CheckId
+import com.mehmetmetintekin.gorevlialarm.reliability.CheckStatus
 import com.mehmetmetintekin.gorevlialarm.reliability.ReliabilityChecker
 import com.mehmetmetintekin.gorevlialarm.scheduling.Outcome
 import com.mehmetmetintekin.gorevlialarm.scheduling.RingRecord
+import com.mehmetmetintekin.gorevlialarm.ui.coach.Coach
+import com.mehmetmetintekin.gorevlialarm.ui.coach.CoachMood
+import com.mehmetmetintekin.gorevlialarm.ui.parts.Group
+import com.mehmetmetintekin.gorevlialarm.ui.parts.Page
+import com.mehmetmetintekin.gorevlialarm.ui.parts.QuietButton
+import com.mehmetmetintekin.gorevlialarm.ui.parts.accented
+import com.mehmetmetintekin.gorevlialarm.ui.parts.coachLookOnPage
+import com.mehmetmetintekin.gorevlialarm.ui.theme.good
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /** "Will it ring?": the settings that matter, this brand's steps and what really happened. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReliabilityScreen(container: AppContainer, onBack: () -> Unit) {
     val context = LocalContext.current
     val checker = remember { ReliabilityChecker(context.applicationContext) }
     val alarms by container.alarmStore.alarms.collectAsState()
     val history by container.engine.history.collectAsState()
+    val checks = rememberChecks(checker, alarms)
+    val ready = checks.none { it.status == CheckStatus.BLOCKING || it.status == CheckStatus.WARNING }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.reliability_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                        )
-                    }
-                },
+    Page(stringResource(R.string.reliability_title), onBack) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Coach(if (ready) CoachMood.PROUD else CoachMood.WORRIED, coachLookOnPage(), Modifier.weight(.42f))
+            Text(
+                accented(stringResource(if (ready) R.string.checks_line_ready else R.string.checks_line), MaterialTheme.colorScheme.primary),
+                Modifier.weight(.58f).padding(start = 12.dp), style = MaterialTheme.typography.headlineSmall,
             )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-        ) {
-            ReliabilityChecks(rememberChecks(checker, alarms), checker::openSettings)
-            checker.brand?.let { brand ->
-                Spacer(Modifier.height(8.dp))
-                BrandGuide(brand) { checker.openSettings(CheckId.PHONE_BRAND) }
-            }
-            Spacer(Modifier.height(24.dp))
-            History(history)
-            Spacer(Modifier.height(24.dp))
         }
+        ReliabilityChecks(checks, checker::openSettings)
+        checker.brand?.let { brand -> BrandGuide(brand) { checker.openSettings(CheckId.PHONE_BRAND) } }
+        History(history)
     }
 }
 
 @Composable
-private fun History(records: List<RingRecord>) {
+private fun History(records: List<RingRecord>) = Group(stringResource(R.string.history_title)) {
     val context = LocalContext.current
-    Text(
-        text = stringResource(R.string.history_title),
-        style = MaterialTheme.typography.titleMedium,
-    )
-    Spacer(Modifier.height(4.dp))
     if (records.isEmpty()) {
-        Text(
-            text = stringResource(R.string.history_empty),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        return
+        Text(stringResource(R.string.history_empty), Modifier.padding(horizontal = 18.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyLarge)
+        return@Group
     }
     Text(
-        text = stringResource(R.string.history_summary, records.count { it.onTime }, records.size),
-        style = MaterialTheme.typography.bodyLarge,
+        stringResource(R.string.history_summary, records.count { it.onTime }, records.size),
+        Modifier.padding(horizontal = 18.dp, vertical = 8.dp), style = MaterialTheme.typography.titleMedium,
     )
-    Spacer(Modifier.height(8.dp))
-    records.forEach { record ->
-        Text(
-            text = historyLine(context, record),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(vertical = 4.dp),
-        )
+    for (record in records) {
+        Row(Modifier.padding(horizontal = 18.dp, vertical = 5.dp)) {
+            Icon(
+                painterResource(if (record.onTime) R.drawable.ic_check else R.drawable.ic_warning), null, Modifier.size(20.dp),
+                tint = if (record.onTime) MaterialTheme.colorScheme.good else MaterialTheme.colorScheme.error,
+            )
+            Text(historyLine(context, record), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyMedium)
+        }
     }
-    Spacer(Modifier.height(8.dp))
-    OutlinedButton(onClick = { shareHistory(context, records) }) {
-        Text(stringResource(R.string.history_share))
-    }
+    QuietButton(stringResource(R.string.history_share), { shareHistory(context, records) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
 }
 
 private fun historyLine(context: Context, record: RingRecord): String {
@@ -139,9 +109,8 @@ private fun historyLine(context: Context, record: RingRecord): String {
 
 /** Only the user can send this: it opens the share sheet with the text, nothing else leaves. */
 private fun shareHistory(context: Context, records: List<RingRecord>) {
-    val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
     val text = (
-        listOf("WakeCoach $version, ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}") +
+        listOf(deviceLine(context)) +
             records.map { historyLine(context, it) }
         ).joinToString("\n")
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)

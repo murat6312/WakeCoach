@@ -5,33 +5,32 @@
     <!-- Bildirimler -->
     <string name="alarm_channel_name">Alarmlar</string>
     <string name="alarm_channel_description">Çalan alarmlar ve uyanma görevleri</string>
-    <string name="ring_notification_title">Uyan!</string>
+    <string name="ring_notification_title">Kalk!</string>
     <string name="ring_notification_text">Alarmı susturmak için görevini çöz</string>
     <string name="missed_alarm_title">%1$s alarmını kaçırdın</string>
-    <string name="missed_alarm_unsolved">Çaldı ama görevi çözen olmadı.</string>
-    <string name="missed_alarm_silent">Telefon kapalıydı ya da uygulama durdurulmuştu, çalamadı.</string>
+    <string name="missed_alarm_unsolved">Üç kez 10’ar dakika çaldı, kapatan olmadı.</string>
+    <string name="missed_alarm_silent">Telefon kapalıydı ya da uygulama durdurulmuştu. Çalamadı.</string>
     <string name="break_title">Alarm molada, sonraki tur %1$s</string>
     <string name="break_text">Beklemek istemiyorsan görevi şimdi çöz.</string>
     <string name="quiet_channel_name">Ekrandaki alarm</string>
     <string name="quiet_channel_description">Görev ekranı açıkken sessizce durur</string>
-    <string name="info_channel_name">Kaçan alarmlar ve molalar</string>
-    <string name="info_channel_description">Çalamayan ya da çözülmeyen alarmları haber verir</string>
+    <string name="info_channel_name">Kaçan alarmlar ve uyarılar</string>
+    <string name="info_channel_description">Çalamayan ya da çözülmeyen alarmlar, molalar, biten şarj</string>
 
     <!-- Çalma ekranı -->
-    <string name="ring_headline">UYAN!</string>
-    <string name="test_alarm_label">Test alarmı</string>
-    <string name="break_on_screen">Mola. Sonraki tur: %1$s</string>
+    <string name="test_alarm_label">Deneme</string>
+    <string name="break_on_screen">Soluklanıyorum. %1$s olunca *yine başlarım.*</string>
     <string name="emergency_stop">Acil durdur</string>
     <string name="emergency_stop_hint">Acil durdur: %1$d saniye basılı tut</string>
     <string name="emergency_stop_holding">Bırakma, %1$d saniye kaldı</string>
-    <string name="snooze_button">Ertele (%1$d dk)</string>
+    <string name="snooze_button">%1$d dk ertele</string>
     <string name="mission_check">Kontrol et</string>
     <string name="math_progress">Soru %1$d / %2$d</string>
-    <string name="math_wrong_answer">Yanlış — tekrar dene</string>
+    <string name="math_wrong_answer">Yanlış. Bir daha dene</string>
     <string name="math_erase">Sil</string>
     <string name="memory_round">Tur %1$d / %2$d</string>
-    <string name="memory_watch">Deseni ezberle…</string>
-    <string name="memory_repeat">Şimdi yanan karelere dokun</string>
+    <string name="memory_watch">Bu karelere iyi bak</string>
+    <string name="memory_repeat">Az önce yanan karelere dokun</string>
     <string name="memory_cell">%1$d. satır, %2$d. sütun</string>
     <string name="memory_cell_on">yanıyor</string>
     <string name="memory_cell_off">boş</string>
@@ -41,9 +40,7 @@
     <!-- Alarm listesi -->
     <string name="add_alarm">Alarm ekle</string>
     <string name="delete_alarm">Alarmı sil</string>
-    <string name="delete_alarm_of">%1$s alarmını sil</string>
     <string name="alarm_switch">%1$s alarmı</string>
-    <string name="no_alarms_hint">Henüz alarm yok. İlk uyanma görevini kurmak için + simgesine dokun.</string>
     <string name="one_time">Tek seferlik</string>
     <string name="every_day">Her gün</string>
     <string name="reliability_banner">Bir ayar alarmının çalmasını engelleyebilir. Hemen düzelt.</string>
@@ -126,9 +123,7 @@
     <string name="back">Geri</string>
     <string name="days_section">Tekrar</string>
     <string name="mission_section">Uyanma görevi</string>
-    <string name="difficulty_section">Zorluk</string>
     <string name="sound_section">Ses</string>
-    <string name="options_section">Seçenekler</string>
     <string name="mission_math">Matematik</string>
     <string name="mission_memory">Hafıza</string>
     <string name="mission_typing">Yazma</string>
@@ -144,21 +139,18 @@
     <string name="vibrate">Titreşim</string>
     <string name="allow_snooze">Ertelemeye izin ver</string>
     <string name="save">Kaydet</string>
-    <string name="alarm_saved_toast">Alarm kuruldu — %1$s sonra çalacak</string>
-    <string name="duration_hours_minutes">%1$d sa %2$d dk</string>
-    <string name="duration_minutes">%1$d dk</string>
 
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">Koçun bahane kabul etmez</string>
-    <string name="onboarding_welcome_body">WakeCoach görevini çözmeden peşini bırakmaz: matematik, hafıza ya da yazma. 10 dakika çalar, 5 dakika ara verir, en çok üç tur döner.</string>
+    <string name="onboarding_welcome_body">Alarm çalınca kısa bir görev çözersin: matematik, hafıza ya da yazma. Çözmeden susmaz.</string>
     <string name="continue_button">Devam</string>
-    <string name="onboarding_checks_title">Durdurulamaz yap</string>
-    <string name="onboarding_checks_body">Alarmının her zaman çalabilmesi için WakeCoach\'un birkaç izne ihtiyacı var. Tik, hazır demek.</string>
+    <string name="onboarding_checks_title">Önümden engelleri kaldır</string>
+    <string name="onboarding_checks_body">Her seferinde çalabilmem için bu izinler gerekli. Tik varsa hazır demektir.</string>
     <string name="onboarding_test_title">Şimdi dene</string>
-    <string name="onboarding_test_body">15 saniyelik bir test alarmı kur, telefonunu kilitle ve WakeCoach\'u iş başında gör.</string>
-    <string name="schedule_test_alarm">15 saniye sonra test alarmı çal</string>
-    <string name="test_alarm_scheduled">Test alarmı kuruldu — telefonu kilitle!</string>
-    <string name="finish_button">Başla</string>
+    <string name="onboarding_test_body">15 saniye sonra yüksek sesle çalar. Telefonunu kilitle ve bekle. İstediğin an tek dokunuşla bitirirsin.</string>
+    <string name="schedule_test_alarm">15 saniye sonra çal</string>
+    <string name="test_alarm_scheduled">Telefonunu kilitle! %1$d</string>
+    <string name="finish_button">Hazırım</string>
 
     <!-- Yazma görevi cümleleri (özgün içerik — ünlü sözü yok) -->
     <string-array name="motivation_phrases">
@@ -168,5 +160,210 @@
         <item>Güçlü sabahlar güçlü günler kurar</item>
         <item>Bahane yok, gün başladı</item>
         <item>Küçük bir zafer: yataktan çıktım</item>
+    </string-array>
+
+    <!-- Çalma ekranı: koçun sözleri -->
+    <string name="memory_missed">Yanlış kare. Yenisine bak</string>
+    <string-array name="ring_lines">
+        <item>Herkes ayağa! Herkes dediğim *sensin!*</item>
+        <item>Beş dakika daha mı? *Reddedildi.*</item>
+        <item>Yorgan seni tutmuyor, sen yorganı tutuyorsun. *Faul!*</item>
+        <item>Sakinim… Hâlâ sakinim… *Değilim! Kalk!*</item>
+        <item>Yorgan öne geçti. Kalk, *eşitle!*</item>
+        <item>Küstüm! Ama yine de *çalıyorum!*</item>
+    </string-array>
+    <string name="ring_solving">Bu an için yıllarca hazırlandık. *Hadi, çöz!*</string>
+    <string name="ring_right">İşte bu! *Devam!*</string>
+    <string name="ring_wrong">Olmadı! Yastık kulağına *yanlış fısıldamış.*</string>
+    <string name="ring_trial">Bu daha deneme. Sabah *bu kadar kibar olmam.*</string>
+    <string name="end_trial">Denemeyi bitir</string>
+    <plurals name="snooze_button_left">
+        <item quantity="one">%1$d dk ertele · son hakkın</item>
+        <item quantity="other">%1$d dk ertele · %2$d hakkın var</item>
+    </plurals>
+
+    <!-- Kalkış anı -->
+    <string name="wake_up_title">Kalktın!</string>
+    <string-array name="wake_up_lines">
+        <item>Başardın, şampiyon! Gurur duydum. *Kimseye söyleme.*</item>
+        <item>Yorgan 0, *sen 1.*</item>
+        <item>İşte bu! Yastık *hâlâ şokta.*</item>
+        <item>Kalktın ya, günün en zor işi *bitti.*</item>
+        <item>Günün ilk golü *senden.*</item>
+    </string-array>
+    <string name="fact_up">kalkış</string>
+    <string name="fact_took">sürdü</string>
+    <plurals name="fact_streak">
+        <item quantity="one">sabah üst üste</item>
+        <item quantity="other">sabah üst üste</item>
+    </plurals>
+    <string name="check_me_later">5 dakika sonra beni yokla</string>
+    <string name="check_promised">5 dakika sonra seni yoklayacağım. Yatağa dönmek yok!</string>
+    <string name="good_morning">Günaydın</string>
+    <string name="trial_done_title">Oldu bu iş!</string>
+    <string name="trial_done_line">Sabahlar benimle böyle geçecek. *Denemeyi geçtin.*</string>
+    <string name="done_button">Tamam</string>
+
+    <!-- Erteleme ve sonraki yoklama -->
+    <string name="snooze_title">%1$s olunca yine çalacak</string>
+    <string name="snooze_text">Kalktıysan görevi çöz, beklemesin.</string>
+    <string name="snooze_solve_now">Görevi çöz</string>
+    <string name="awake_title">Hâlâ uyanık mısın?</string>
+    <string name="awake_text">Uyanıksan dokun. %1$s olunca ses çıkmazsa yine çalarım.</string>
+    <string name="awake_yes">Uyanığım</string>
+    <string name="check_channel_name">“Hâlâ uyanık mısın?”</string>
+    <string name="check_channel_description">İstersen görevden 5 dakika sonra seni yoklar</string>
+
+    <!-- Zaman -->
+    <plurals name="span_days">
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
+    </plurals>
+    <string name="span_hours">%1$d sa</string>
+    <string name="span_minutes">%1$d dk</string>
+    <string name="span_moment">1 dakikadan az</string>
+    <string name="today">Bugün</string>
+    <string name="tomorrow">Yarın</string>
+    <string name="weekdays">Hafta içi</string>
+    <string name="weekend">Hafta sonu</string>
+
+    <!-- Alarm listesi: sıradaki alarm, hızlı alarm -->
+    <string name="alarm_deleted">%1$s alarmı silindi</string>
+    <string name="alarm_set">%1$s alarmı kuruldu, %2$s sonra çalacak</string>
+    <string name="rings_in">%1$s sonra çalacak</string>
+    <string name="hero_sleep">%1$s sonra</string>
+    <string name="hero_snoozed">Ertelediğin alarm</string>
+    <string name="hero_empty_title">Henüz alarm yok</string>
+    <string name="hero_empty_text">Bana bir saat söyle, gerisi bende.</string>
+    <string name="hero_off_title">Bütün alarmlar kapalı</string>
+    <string name="hero_off_text">Yarın bağıracak kimsem yok. Birini açsana!</string>
+    <string name="skip_once">Bu seferlik atla</string>
+    <string name="skipped">%1$s çalmayacak</string>
+    <string name="undo">Geri al</string>
+    <string name="quick_alarm">Hızlı alarm</string>
+    <string name="quick_title">Biraz kestirecek misin?</string>
+    <string name="quick_text">Kaç dakika sonra uyandırayım?</string>
+
+    <!-- Düzenleme ekranı: seçenekler -->
+    <string name="less_of">%1$s: azalt</string>
+    <string name="more_of">%1$s: artır</string>
+    <string name="unsaved_title">Kaydedilsin mi?</string>
+    <string name="unsaved_text">Değişiklik yaptın ama kaydetmedin.</string>
+    <string name="unsaved_drop">Kaydetmeden çık</string>
+    <string name="snooze_section">Erteleme</string>
+    <string name="snooze_length">Süre</string>
+    <string name="snooze_count">Kaç kez</string>
+    <plurals name="times">
+        <item quantity="one">%1$d kez</item>
+        <item quantity="other">%1$d kez</item>
+    </plurals>
+    <string name="snooze_unlimited">Sınırsız</string>
+    <string name="max_volume_note">Telefonun alarm sesi kısık olsa bile</string>
+    <string name="gradual">Kısık başla</string>
+    <string name="gradual_note">Bir dakikada tam sese çıkar</string>
+    <string name="wake_check">5 dakika sonra beni yokla</string>
+    <string name="wake_check_note">2 dakika içinde cevap vermezsen yine çalar</string>
+    <string name="sound_phone">Telefonun kendi sesleri</string>
+    <string name="sound_file">Ses dosyası seç</string>
+    <string name="sound_own">Kendi sesim</string>
+    <string name="sound_unreadable">Bu ses açılamadı. Başka bir tane dene.</string>
+    <string name="preview_stop">Durdur</string>
+    <string-array name="math_notes">
+        <item>1 işlem, 27 + 15 gibi</item>
+        <item>2 işlem, 7 × 12 + 48 gibi</item>
+        <item>3 işlem, 17 × 24 − 130 gibi</item>
+    </string-array>
+    <string-array name="memory_notes">
+        <item>9 karenin 3’ünü aklında tut, 1 kez</item>
+        <item>16 karenin 4’ünü aklında tut, 2 kez</item>
+        <item>16 karenin 6’sını aklında tut, 3 kez</item>
+    </string-array>
+    <string-array name="typing_notes">
+        <item>1 cümle yaz</item>
+        <item>2 cümle yaz</item>
+        <item>3 cümle yaz</item>
+    </string-array>
+
+    <!-- Tanışma: koç -->
+    <string name="meet_line">Ben senin koçunum. Sabahlar *benden sorulur!*</string>
+    <string name="hear_coach">Koçun sesini dinle</string>
+    <string name="time_line">Saat kaçta kalkıyorsun? *Dürüst ol.*</string>
+    <string name="checks_line">Elim kolum bağlıyken *bağıramam!*</string>
+    <string name="checks_line_ready">Her şey tamam. Artık *kimse durduramaz!*</string>
+    <string name="trial_offer">Bir *prova yapalım mı?*</string>
+    <string name="trial_quiet">Kısık sesle dene</string>
+    <string name="trial_quiet_note">Fısıltıyla başlar, telefonunun alarm sesini geçmez</string>
+    <string name="first_alarm">İlk alarmın: %1$s %2$s</string>
+    <string name="step_of">%2$d adımdan %1$d.</string>
+
+    <!-- Ayarlar -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_alarms">Alarm</string>
+    <string name="settings_reliability_ok">Engel yok</string>
+    <string name="settings_reliability_bad">Düzeltmen gereken bir şey var</string>
+    <string name="settings_trial">Deneme alarmı</string>
+    <string name="settings_trial_note">Sabah nasıl çalacağını duy</string>
+    <string name="settings_defaults">Yeni alarmların ayarları</string>
+    <string name="settings_defaults_note">Görev, ses, erteleme</string>
+    <string name="settings_evening">Akşamları</string>
+    <string name="bedtime">Uyku hatırlatması</string>
+    <string name="bedtime_note">Yatma vaktin gelince haber verir</string>
+    <string name="bedtime_lead">Alarmdan ne kadar önce</string>
+    <string name="battery_warning">Şarj uyarısı</string>
+    <string name="battery_warning_note">Alarmdan önceki akşam şarjın bitmek üzereyse</string>
+    <string name="settings_look">Görünüm</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="settings_language">Dil</string>
+    <string name="settings_help">Yardım ve hakkında</string>
+    <string name="settings_report">Sorun bildir</string>
+    <string name="settings_report_note">E-posta uygulaman açılır. Neyi göndereceğine sen karar verirsin.</string>
+    <string name="privacy_title">Gizlilik</string>
+    <string name="terms_title">Kullanım koşulları</string>
+    <string name="licences_title">Lisanslar</string>
+    <string name="licences_text">WakeCoach bu açık çalışmaların üzerine kuruldu. Emeği geçenlere teşekkürler!</string>
+    <string name="report_ask">Ne oldu? Buraya yazabilirsin:</string>
+    <string name="report_details">Teknik bilgiler. Göndermek istemediğin satırı silebilirsin:</string>
+    <string name="report_subject">WakeCoach: sorun bildirimi</string>
+
+    <!-- Akşam bildirimleri -->
+    <string name="bedtime_channel_name">Uyku hatırlatması</string>
+    <string name="bedtime_channel_description">Yalnız ayarlardan açarsan gelir</string>
+    <string name="bedtime_title">Alarmın %1$s için kurulu</string>
+    <string name="bedtime_text">Şimdi yatarsan %1$s uyursun.</string>
+    <string name="bedtime_text_2">Yastık hazır, ben hazırım. Düdüğe %1$s var.</string>
+    <string name="bedtime_last">Beni dinleyen yok. Uygulamayı açana kadar bir daha hatırlatmam.</string>
+    <string name="battery_title">Şarjın yüzde %1$d</string>
+    <string name="battery_text">Telefon kapanırsa %1$s alarmın çalmaz. Şarja tak.</string>
+
+    <!-- Gizlilik ve koşullar: başlık ve metin sırayla -->
+    <string-array name="privacy_text">
+        <item>Kısaca</item>
+        <item>WakeCoach hakkında hiçbir bilgi toplamaz. Uygulamanın internete çıkma izni bile yok, bu yüzden telefonundan kendiliğinden hiçbir şey gidemez. Reklam, hesap ya da takip de yok.</item>
+        <item>Telefonunda kalanlar</item>
+        <item>Alarmların ve ayarların, son 30 alarmının kaydı (ne zaman çaldı, nasıl bitti) ve kendi seçtiğin sesin bir kopyası. Uygulamayı silersen hepsi silinir.</item>
+        <item>Yedekler</item>
+        <item>Android’in kendi yedeklemesi açıksa alarmların ve ayarların o yedeğe girebilir. Böylece yeni telefonunda da hazır olurlar. O yedek senin hesabındadır, biz göremeyiz.</item>
+        <item>İzinler</item>
+        <item>Bildirim ve tam ekran alarm izni, alarmı kilit ekranında göstermek için. Kesin zamanlı alarm izni, tam vaktinde çalmak için. Telefonla birlikte başlama izni, yeniden başlatınca alarmlarını tekrar kurmak için. Titreşim ve uyanık kalma izni, alarm çalarken gerekiyor.</item>
+        <item>Bize yazarsan</item>
+        <item>“Sorun bildir” kendi e-posta uygulamanı açar. Mesajda uygulama sürümü, telefon modeli, izinlerin durumu ve son alarmlar görünür. Göndermeden önce istediğini silebilirsin. Mesajını yalnız sana yardım etmek ve sorunu gidermek için kullanırız.</item>
+        <item>Soruların için</item>
+        <item>{email} adresine yazabilirsin. Bu sayfa değişirse yenisi uygulama güncellemesiyle gelir.\n\nSon değişiklik: 25 Aralık 2026</item>
+    </string-array>
+    <string-array name="terms_text">
+        <item>WakeCoach ne yapar?</item>
+        <item>Kurduğun saatte çalar, görevini çözünce susar. 10 dakika çalar, 5 dakika ara verir, bunu en çok üç kez yapar.</item>
+        <item>Yaşamsal konularda tek alarmın olmasın</item>
+        <item>Telefonun şarjı bitebilir, telefon kapanabilir ya da bir uygulamayı kendisi durdurabilir. İlaç, uçuş, sınav gibi kaçırmaman gereken her şey için başka bir cihaza ikinci bir alarm daha kur.</item>
+        <item>Ses</item>
+        <item>“Maksimum sesle çal” açıkken alarm bilerek çok yüksek çalar. Telefonu kulağından uzak tut. Yakınında uyuyan bebekleri ve kalp hastalarını da düşün.</item>
+        <item>Acil durdur</item>
+        <item>Bir sorun varsa alarm ekranındaki “Acil durdur” düğmesine 30 saniye basılı tut. Alarm görev çözmeden susar.</item>
+        <item>Sorumluluk</item>
+        <item>Her alarmın çalması için elimizden geleni yapıyoruz ama her zaman çalacağına söz veremeyiz. Yasaların izin verdiği ölçüde, kaçan ya da geciken bir alarmın sonuçlarından sorumlu değiliz. Tüketici olarak yasal hakların olduğu gibi durur.</item>
+        <item>Soruların için</item>
+        <item>{email} adresine yazabilirsin.\n\nSon değişiklik: 25 Aralık 2026</item>
     </string-array>
 </resources>

@@ -17,18 +17,21 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import com.mehmetmetintekin.gorevlialarm.data.Alarm
 import com.mehmetmetintekin.gorevlialarm.data.KeyValue
-import com.mehmetmetintekin.gorevlialarm.data.SoundPack
+import com.mehmetmetintekin.gorevlialarm.data.SoundLibrary
 import com.mehmetmetintekin.gorevlialarm.data.rawResId
 
 /** How loud one output plays, as a share of the phone's alarm volume. */
-fun ringLoudness(inCall: Boolean, solving: Boolean, headphones: Boolean): Float {
+fun ringLoudness(inCall: Boolean, solving: Boolean, headphones: Boolean, risen: Float = 1f): Float {
     val loudness = when {
         inCall -> 0.1f // the phone is at the ear: a quiet hint, vibration does the rest
-        solving -> 0.2f
-        else -> 1f
+        solving -> minOf(0.2f, risen)
+        else -> risen
     }
     return if (headphones) minOf(loudness, 0.3f) else loudness
 }
+
+/** How far a gradual alarm has come [elapsed] ms after its start: a whisper at first, all of it after a minute. */
+fun risen(elapsed: Long): Float = (0.05f + 0.95f * elapsed / 60_000f).coerceIn(0.05f, 1f)
 
 /**
  * Sound and vibration of a ringing alarm. Once a second it looks around and adapts: volume
@@ -39,6 +42,9 @@ class RingPlayer(
     private val context: Context,
     private val alarm: Alarm,
     private val state: KeyValue,
+    private val sounds: SoundLibrary,
+    /** When a gradual alarm began; null for one that starts at full volume. */
+    private val quietStartAt: Long?,
     /** elapsedRealtime of the user's last touch on the ring screen. */
     private val lastTouch: () -> Long,
 ) {
@@ -73,14 +79,15 @@ class RingPlayer(
         val solving = SystemClock.elapsedRealtime() - lastTouch() < SOLVING_MS
         if (alarm.maxVolume && !inCall) raiseVolume()
 
+        val risen = quietStartAt?.let { risen(System.currentTimeMillis() - it) } ?: 1f
         val headphones = findHeadphones()
         if (outputs.isEmpty() || headphones?.id != headphonesId) play(headphones)
         for (output in outputs) {
-            val loudness = ringLoudness(inCall, solving, output.headphones)
+            val loudness = ringLoudness(inCall, solving, output.headphones, risen)
             runCatching { output.player.setVolume(loudness, loudness) }
         }
         // Without sound, vibration is all that is left: then it never pauses.
-        vibrate(outputs.isEmpty() || inCall || (alarm.vibrate && !solving))
+        vibrate(outputs.isEmpty() || inCall || (alarm.vibrate && !solving && risen >= 0.5f))
         handler.postDelayed(::tick, TICK_MS)
     }
 
@@ -116,9 +123,10 @@ class RingPlayer(
         outputs = emptyList()
     }
 
-    /** Tries the chosen pack, then the phone's own alarm sound. Never throws. */
+    /** Tries the user's own sound, the chosen pack, then the phone's own alarm sound. Never throws. */
     private fun newPlayer(device: AudioDeviceInfo?): MediaPlayer? {
         val candidates = listOfNotNull(
+            alarm.customSound?.let { Uri.fromFile(sounds.file(it)) },
             Uri.parse("android.resource://${context.packageName}/${alarm.soundPack.rawResId()}"),
             RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
         )

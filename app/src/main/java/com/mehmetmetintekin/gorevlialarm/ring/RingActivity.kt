@@ -18,11 +18,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import com.mehmetmetintekin.gorevlialarm.WakeCoachApp
-import com.mehmetmetintekin.gorevlialarm.scheduling.AlarmEngine
 import com.mehmetmetintekin.gorevlialarm.scheduling.RingSession
 import com.mehmetmetintekin.gorevlialarm.ui.theme.WakeCoachTheme
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /** The wall between the user and silence. Shows the engine's session; closes when it ends. */
@@ -32,36 +33,52 @@ class RingActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
+        // The clock of the phone stands on the night, the navigation bar on the cream sheet.
+        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT))
         showOverLockscreen()
         volumeControlStream = AudioManager.STREAM_ALARM
         // While ringing, back navigation is intentionally a no-op: solve the mission instead.
-        onBackPressedDispatcher.addCallback(this) {}
+        onBackPressedDispatcher.addCallback(this) { container.engine.wakeUpSeen() }
+        if (savedInstanceState == null) getUp(intent)
 
         lifecycleScope.launch {
             var previous: RingSession? = null
-            container.engine.session.collect { session ->
+            combine(container.engine.session, container.engine.wakeUp, ::Pair).collect { (session, wakeUp) ->
                 val breakStarted = session?.resumeAt != null && previous?.resumeAt == null && previous != null
                 // Nobody there when a break starts: let the screen go dark until the next round.
-                if (session == null || (breakStarted && !isInUse())) finish()
+                if ((session == null && wakeUp == null) || (breakStarted && !isInUse())) finish()
                 previous = session
+                showMorning(session == null)
             }
         }
 
         setContent {
-            WakeCoachTheme(darkTheme = true) {
+            WakeCoachTheme(darkTheme = false) {
                 val session by container.engine.session.collectAsState()
+                val wakeUp by container.engine.wakeUp.collectAsState()
+                val check by container.engine.wakeCheck.collectAsState()
                 val current = session
                 val alarm = current?.let { container.alarmFor(it.alarmId) }
                 if (current != null && alarm != null) {
                     RingScreen(
                         session = current,
                         alarm = alarm,
-                        showSnooze = alarm.snoozeEnabled && alarm.id != AlarmEngine.TEST_ALARM_ID,
-                        onSolved = container.engine::solved,
+                        canSnooze = container.engine.canSnooze(),
+                        onSolved = {
+                            container.engine.solved()
+                            container.evening.noticed()
+                        },
                         onSnooze = container.engine::snooze,
                         onEmergencyStop = container.engine::emergencyStop,
                         onBusy = ::markInUse,
+                    )
+                } else wakeUp?.let { up ->
+                    WakeUpScreen(
+                        up = up,
+                        checkIsPromised = container.alarmFor(up.alarmId)?.wakeCheck == true,
+                        checkIsOn = check != null,
+                        onCheck = container.engine::checkLater,
+                        onDone = container.engine::wakeUpSeen,
                     )
                 }
             }
@@ -75,8 +92,29 @@ class RingActivity : ComponentActivity() {
         container.engine.ensureRinging()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        getUp(intent)
+    }
+
+    /** Opened from the notice of a running snooze: the mission comes now, and quietly. */
+    private fun getUp(intent: Intent) {
+        val alarmId = intent.getIntExtra(EXTRA_UP, Int.MIN_VALUE)
+        if (alarmId == Int.MIN_VALUE) return
+        markInUse()
+        container.engine.endSnooze(alarmId)
+    }
+
+    /** Once the mission is solved: dark icons on the yellow morning, and the screen may rest. */
+    private fun showMorning(on: Boolean) {
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = on
+        if (on) window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
     override fun onStop() {
         container.ringScreenOpen.value = false
+        if (!isChangingConfigurations) container.engine.wakeUpSeen()
         super.onStop()
     }
 
@@ -91,7 +129,6 @@ class RingActivity : ComponentActivity() {
                     WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
             )
         }
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -119,6 +156,11 @@ class RingActivity : ComponentActivity() {
         private val VOLUME_KEYS =
             setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
 
+        private const val EXTRA_UP = "up"
+
         fun intent(context: Context): Intent = Intent(context, RingActivity::class.java)
+
+        fun upIntent(context: Context, alarmId: Int): Intent =
+            intent(context).putExtra(EXTRA_UP, alarmId).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 }

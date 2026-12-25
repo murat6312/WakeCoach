@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,9 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -31,6 +33,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mehmetmetintekin.gorevlialarm.R
 import com.mehmetmetintekin.gorevlialarm.data.Difficulty
+import com.mehmetmetintekin.gorevlialarm.ui.parts.accented
+import com.mehmetmetintekin.gorevlialarm.ui.theme.Palette
 import kotlin.random.Random
 
 private data class MathProblem(val text: String, val answer: Int)
@@ -66,7 +70,13 @@ private fun requiredSolves(difficulty: Difficulty): Int = when (difficulty) {
 private const val MAX_DIGITS = 5 // the largest answer has four
 
 @Composable
-fun MathMission(alarmKey: Int, difficulty: Difficulty, low: Boolean, onSuccess: () -> Unit) {
+fun MathMission(
+    alarmKey: Int,
+    difficulty: Difficulty,
+    low: Boolean,
+    onAnswer: (Boolean) -> Unit,
+    onSuccess: () -> Unit,
+) {
     // Seed + solved-count survive rotation/process death; the current problem re-derives
     // deterministically from them, so progress is never lost mid-mission. Named keys: turning
     // the phone moves the mission to another place in the layout, which would lose them.
@@ -81,21 +91,20 @@ fun MathMission(alarmKey: Int, difficulty: Difficulty, low: Boolean, onSuccess: 
         // One line for both, so a wrong answer does not move the keys under the finger.
         Text(
             text = if (isError) stringResource(R.string.math_wrong_answer) else stringResource(R.string.math_progress, solved + 1, total),
-            style = MaterialTheme.typography.labelLarge,
-            color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onBackground,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
         )
-        Spacer(Modifier.height(if (low) 4.dp else 12.dp))
         Text(
-            text = "${problem.text} = ${input.ifEmpty { "?" }}",
+            text = accented("${problem.text} = *${input.ifEmpty { "?" }}*", Palette.CoralText),
             style = MaterialTheme.typography.displaySmall,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
-        Spacer(Modifier.height(if (low) 4.dp else 12.dp))
+        Spacer(Modifier.height(if (low) 4.dp else 10.dp))
         DigitPad(
-            keyHeight = if (low) 48.dp else 60.dp,
+            keyHeight = if (low) 48.dp else 56.dp,
             canCheck = input.isNotEmpty(),
             onDigit = {
                 isError = false
@@ -105,10 +114,12 @@ fun MathMission(alarmKey: Int, difficulty: Difficulty, low: Boolean, onSuccess: 
             onCheck = {
                 if (input.toInt() != problem.answer) {
                     isError = true
+                    onAnswer(false)
                 } else if (solved + 1 >= total) {
                     onSuccess()
                 } else {
                     solved += 1
+                    onAnswer(true)
                 }
                 input = ""
             },
@@ -129,22 +140,23 @@ private fun DigitPad(
     val check = stringResource(R.string.mission_check)
     // Follows the user's text size, but never outgrows the key: all twelve must stay in view.
     val size = with(LocalDensity.current) {
-        minOf(MaterialTheme.typography.titleLarge.fontSize.toDp(), keyHeight * 0.55f).toSp()
+        minOf(MaterialTheme.typography.headlineMedium.fontSize.toDp(), keyHeight * 0.55f).toSp()
     }
-    val style = MaterialTheme.typography.titleLarge.copy(fontSize = size, lineHeight = size * 1.2f)
+    val style = MaterialTheme.typography.headlineMedium.copy(fontSize = size, lineHeight = size * 1.2f)
+    val shape = MaterialTheme.shapes.medium
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (row in listOf("123", "456", "789", "<0>")) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (key in row) {
                     val modifier = Modifier.weight(1f).heightIn(min = keyHeight)
                     when (key) {
-                        '<' -> FilledTonalButton(onErase, modifier.semantics { contentDescription = erase }) {
-                            Text("⌫", style = style)
+                        '<' -> FilledTonalButton(onErase, modifier, shape = shape) {
+                            Icon(painterResource(R.drawable.ic_backspace), erase, Modifier.size(28.dp))
                         }
-                        '>' -> Button(onCheck, modifier.semantics { contentDescription = check }, enabled = canCheck) {
-                            Text("✓", style = style)
+                        '>' -> Button(onCheck, modifier, enabled = canCheck, shape = shape) {
+                            Icon(painterResource(R.drawable.ic_check), check, Modifier.size(32.dp))
                         }
-                        else -> FilledTonalButton({ onDigit(key) }, modifier) {
+                        else -> FilledTonalButton({ onDigit(key) }, modifier, shape = shape) {
                             Text(key.toString(), style = style)
                         }
                     }

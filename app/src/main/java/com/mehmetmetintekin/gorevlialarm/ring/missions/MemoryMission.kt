@@ -1,5 +1,6 @@
 package com.mehmetmetintekin.gorevlialarm.ring.missions
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,8 +33,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mehmetmetintekin.gorevlialarm.R
 import com.mehmetmetintekin.gorevlialarm.data.Difficulty
-import kotlinx.coroutines.delay
+import com.mehmetmetintekin.gorevlialarm.ui.theme.Palette
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 private data class MemoryConfig(val gridSize: Int, val targetCount: Int, val rounds: Int)
 
@@ -45,7 +46,13 @@ private fun configFor(difficulty: Difficulty): MemoryConfig = when (difficulty) 
 }
 
 @Composable
-fun MemoryMission(alarmKey: Int, difficulty: Difficulty, gridSide: Dp, onSuccess: () -> Unit) {
+fun MemoryMission(
+    alarmKey: Int,
+    difficulty: Difficulty,
+    gridSide: Dp,
+    onAnswer: (Boolean) -> Unit,
+    onSuccess: () -> Unit,
+) {
     val config = remember { configFor(difficulty) }
     // Seed + round + patternKey survive rotation/process death; the pattern re-derives
     // deterministically, and the reveal phase simply replays after recreation.
@@ -60,6 +67,7 @@ fun MemoryMission(alarmKey: Int, difficulty: Difficulty, gridSide: Dp, onSuccess
     }
     var showing by remember(patternKey) { mutableStateOf(true) }
     var found by remember(patternKey) { mutableStateOf(setOf<Int>()) }
+    var missed by rememberSaveable(alarmKey, key = "memory_missed") { mutableStateOf(false) }
 
     LaunchedEffect(patternKey) {
         showing = true
@@ -70,19 +78,21 @@ fun MemoryMission(alarmKey: Int, difficulty: Difficulty, gridSide: Dp, onSuccess
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = stringResource(R.string.memory_round, round, config.rounds),
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(4.dp))
         Text(
-            text = if (showing) {
-                stringResource(R.string.memory_watch)
-            } else {
-                stringResource(R.string.memory_repeat)
-            },
-            style = MaterialTheme.typography.titleMedium,
+            text = stringResource(
+                when {
+                    !showing -> R.string.memory_repeat
+                    missed -> R.string.memory_missed
+                    else -> R.string.memory_watch
+                }
+            ),
+            style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
 
         Column(
             modifier = Modifier.width(gridSide),
@@ -98,6 +108,10 @@ fun MemoryMission(alarmKey: Int, difficulty: Difficulty, gridSide: Dp, onSuccess
                         val highlighted = (showing && index in pattern) || index in found
                         val cell = stringResource(R.string.memory_cell, row + 1, col + 1)
                         val state = stringResource(if (highlighted) R.string.memory_cell_on else R.string.memory_cell_off)
+                        val colour by animateColorAsState(
+                            if (highlighted) Palette.Coral else MaterialTheme.colorScheme.secondaryContainer,
+                            label = "cell",
+                        )
                         Spacer(
                             modifier = Modifier
                                 .weight(1f)
@@ -106,14 +120,8 @@ fun MemoryMission(alarmKey: Int, difficulty: Difficulty, gridSide: Dp, onSuccess
                                     contentDescription = cell
                                     stateDescription = state
                                 }
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(
-                                    if (highlighted) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceVariant
-                                    }
-                                )
+                                .clip(MaterialTheme.shapes.medium)
+                                .background(colour)
                                 .clickable(enabled = !showing && index !in found) {
                                     if (index in pattern) {
                                         val newFound = found + index
@@ -122,12 +130,16 @@ fun MemoryMission(alarmKey: Int, difficulty: Difficulty, gridSide: Dp, onSuccess
                                             if (round >= config.rounds) {
                                                 onSuccess()
                                             } else {
+                                                missed = false
+                                                onAnswer(true)
                                                 round += 1
                                                 patternKey += 1
                                             }
                                         }
                                     } else {
                                         // Wrong cell: this round restarts with a fresh pattern.
+                                        missed = true
+                                        onAnswer(false)
                                         patternKey += 1
                                     }
                                 }

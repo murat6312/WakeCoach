@@ -8,30 +8,29 @@
     <string name="ring_notification_title">Wake up!</string>
     <string name="ring_notification_text">Solve your mission to stop the alarm</string>
     <string name="missed_alarm_title">You missed the %1$s alarm</string>
-    <string name="missed_alarm_unsolved">It rang, but nobody solved the mission.</string>
+    <string name="missed_alarm_unsolved">It rang for three rounds of 10 minutes. Nobody solved the mission.</string>
     <string name="missed_alarm_silent">Your phone was off or the app was stopped, so it could not ring.</string>
     <string name="break_title">Alarm on a break, next round %1$s</string>
     <string name="break_text">Solve your mission now if you would rather not wait.</string>
     <string name="quiet_channel_name">Alarm on screen</string>
     <string name="quiet_channel_description">Stays quiet while the mission is open</string>
-    <string name="info_channel_name">Missed alarms and breaks</string>
-    <string name="info_channel_description">Tells you about alarms that could not ring or were not solved</string>
+    <string name="info_channel_name">Missed alarms and warnings</string>
+    <string name="info_channel_description">Alarms that could not ring or were not solved, breaks, low battery</string>
 
     <!-- Ring screen -->
-    <string name="ring_headline">WAKE UP!</string>
-    <string name="test_alarm_label">Test alarm</string>
-    <string name="break_on_screen">Break. Next round: %1$s</string>
+    <string name="test_alarm_label">Trial</string>
+    <string name="break_on_screen">Catching my breath. At %1$s I *start again.*</string>
     <string name="emergency_stop">Emergency stop</string>
     <string name="emergency_stop_hint">Emergency stop: hold for %1$d seconds</string>
     <string name="emergency_stop_holding">Keep holding: %1$d s left</string>
-    <string name="snooze_button">Snooze (%1$d min)</string>
+    <string name="snooze_button">Snooze %1$d min</string>
     <string name="mission_check">Check</string>
     <string name="math_progress">Problem %1$d of %2$d</string>
-    <string name="math_wrong_answer">Wrong — try again</string>
+    <string name="math_wrong_answer">Wrong. Try again</string>
     <string name="math_erase">Erase</string>
     <string name="memory_round">Round %1$d of %2$d</string>
-    <string name="memory_watch">Memorize the pattern…</string>
-    <string name="memory_repeat">Now tap the highlighted cells</string>
+    <string name="memory_watch">Remember these cells</string>
+    <string name="memory_repeat">Tap the cells that were lit</string>
     <string name="memory_cell">Row %1$d, column %2$d</string>
     <string name="memory_cell_on">lit</string>
     <string name="memory_cell_off">dark</string>
@@ -41,9 +40,7 @@
     <!-- Alarm list -->
     <string name="add_alarm">Add alarm</string>
     <string name="delete_alarm">Delete alarm</string>
-    <string name="delete_alarm_of">Delete the %1$s alarm</string>
     <string name="alarm_switch">%1$s alarm</string>
-    <string name="no_alarms_hint">No alarms yet. Tap + to set your first wake-up mission.</string>
     <string name="one_time">One time</string>
     <string name="every_day">Every day</string>
     <string name="reliability_banner">Something may stop your alarm from ringing. Fix it now.</string>
@@ -126,9 +123,7 @@
     <string name="back">Back</string>
     <string name="days_section">Repeat</string>
     <string name="mission_section">Wake-up mission</string>
-    <string name="difficulty_section">Difficulty</string>
     <string name="sound_section">Sound</string>
-    <string name="options_section">Options</string>
     <string name="mission_math">Math</string>
     <string name="mission_memory">Memory</string>
     <string name="mission_typing">Typing</string>
@@ -138,27 +133,24 @@
     <string name="sound_classic">Classic</string>
     <string name="sound_hardcore">Hardcore</string>
     <string name="sound_coach">Coach</string>
-    <string name="preview_sound_of">Preview: %1$s</string>
+    <string name="preview_sound_of">Listen: %1$s</string>
     <string name="label_hint">Label (optional)</string>
     <string name="max_volume">Ring at maximum volume</string>
     <string name="vibrate">Vibrate</string>
     <string name="allow_snooze">Allow snooze</string>
     <string name="save">Save</string>
-    <string name="alarm_saved_toast">Alarm set — rings in %1$s</string>
-    <string name="duration_hours_minutes">%1$dh %2$dm</string>
-    <string name="duration_minutes">%1$dm</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Your coach doesn\'t accept excuses</string>
-    <string name="onboarding_welcome_body">WakeCoach only lets go once you solve your mission: math, memory or typing. It rings for 10 minutes, rests for 5, and does that up to three times.</string>
+    <string name="onboarding_welcome_title">Your coach accepts no excuses</string>
+    <string name="onboarding_welcome_body">When the alarm rings, you solve a short mission: math, memory or typing. It won’t stop before that.</string>
     <string name="continue_button">Continue</string>
     <string name="onboarding_checks_title">Make it unstoppable</string>
-    <string name="onboarding_checks_body">For your alarm to always ring, WakeCoach needs a few permissions. A tick means ready.</string>
+    <string name="onboarding_checks_body">I need these permissions to ring every time. A tick means ready.</string>
     <string name="onboarding_test_title">Try it now</string>
-    <string name="onboarding_test_body">Schedule a 15-second test alarm, lock your phone, and see WakeCoach in action.</string>
-    <string name="schedule_test_alarm">Ring a test alarm in 15 seconds</string>
-    <string name="test_alarm_scheduled">Test alarm set — lock your phone!</string>
-    <string name="finish_button">Get started</string>
+    <string name="onboarding_test_body">It rings 15 seconds later, and loudly. Lock your phone and wait. One tap ends the trial whenever you like.</string>
+    <string name="schedule_test_alarm">Ring in 15 seconds</string>
+    <string name="test_alarm_scheduled">Lock your phone! %1$d</string>
+    <string name="finish_button">I’m ready</string>
 
     <!-- Typing mission phrases (original content — no celebrity quotes) -->
     <string-array name="motivation_phrases">
@@ -168,5 +160,210 @@
         <item>Strong mornings build strong days</item>
         <item>No excuses, the day has started</item>
         <item>One small win: I am out of bed</item>
+    </string-array>
+
+    <!-- Ring screen: the coach -->
+    <string name="memory_missed">Wrong cell. Here is a new one</string>
+    <string-array name="ring_lines">
+        <item>Everybody up! By everybody I mean *you!*</item>
+        <item>Five more minutes? *Denied.*</item>
+        <item>The blanket isn’t holding you. You’re holding the blanket. *Foul!*</item>
+        <item>I’m calm. Still calm… *I’m not! Up!*</item>
+        <item>The blanket is ahead. Get up and *even the score!*</item>
+        <item>I’m offended! And I’m *still ringing!*</item>
+    </string-array>
+    <string name="ring_solving">We trained years for this. Well, minutes. *Solve it!*</string>
+    <string name="ring_right">That’s it! *Keep going!*</string>
+    <string name="ring_wrong">No! The pillow whispered you the *wrong answer.*</string>
+    <string name="ring_trial">Just a trial. In the morning I’m *not this polite.*</string>
+    <string name="end_trial">End the trial</string>
+    <plurals name="snooze_button_left">
+        <item quantity="one">Snooze %1$d min · last one</item>
+        <item quantity="other">Snooze %1$d min · %2$d left</item>
+    </plurals>
+
+    <!-- Getting up -->
+    <string name="wake_up_title">You’re up!</string>
+    <string-array name="wake_up_lines">
+        <item>You did it, champ! I’m proud. *Tell nobody.*</item>
+        <item>Blanket 0, *you 1.*</item>
+        <item>That’s it! The pillow is *still in shock.*</item>
+        <item>The hardest part of the day is *over.*</item>
+        <item>First goal of the day: *yours.*</item>
+    </string-array>
+    <string name="fact_up">up at</string>
+    <string name="fact_took">it took</string>
+    <plurals name="fact_streak">
+        <item quantity="one">morning in a row</item>
+        <item quantity="other">mornings in a row</item>
+    </plurals>
+    <string name="check_me_later">Check on me in 5 minutes</string>
+    <string name="check_promised">I’ll check on you in 5 minutes. No going back to bed!</string>
+    <string name="good_morning">Good morning</string>
+    <string name="trial_done_title">That works!</string>
+    <string name="trial_done_line">That’s how a morning goes with me. *You passed.*</string>
+    <string name="done_button">Done</string>
+
+    <!-- Snooze and the check afterwards -->
+    <string name="snooze_title">Rings again at %1$s</string>
+    <string name="snooze_text">Already up? Solve the mission and it’s over.</string>
+    <string name="snooze_solve_now">Solve it now</string>
+    <string name="awake_title">Still awake?</string>
+    <string name="awake_text">Tap to answer. No answer by %1$s and I ring again.</string>
+    <string name="awake_yes">I’m awake</string>
+    <string name="check_channel_name">“Still awake?”</string>
+    <string name="check_channel_description">Five minutes after the mission, if you asked for it</string>
+
+    <!-- Times -->
+    <plurals name="span_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="span_hours">%1$d h</string>
+    <string name="span_minutes">%1$d min</string>
+    <string name="span_moment">less than a minute</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="weekdays">Weekdays</string>
+    <string name="weekend">Weekend</string>
+
+    <!-- Alarm list: next alarm, quick alarm -->
+    <string name="alarm_deleted">%1$s alarm deleted</string>
+    <string name="alarm_set">%1$s alarm set, rings in %2$s</string>
+    <string name="rings_in">Rings in %1$s</string>
+    <string name="hero_sleep">in %1$s</string>
+    <string name="hero_snoozed">Snoozed, back at</string>
+    <string name="hero_empty_title">No alarms yet</string>
+    <string name="hero_empty_text">Give me a time. The rest is my job.</string>
+    <string name="hero_off_title">All alarms are off</string>
+    <string name="hero_off_text">Nobody to shout at tomorrow. Turn one on!</string>
+    <string name="skip_once">Skip this one</string>
+    <string name="skipped">%1$s: day off</string>
+    <string name="undo">Undo</string>
+    <string name="quick_alarm">Quick alarm</string>
+    <string name="quick_title">A short nap?</string>
+    <string name="quick_text">How long until I wake you?</string>
+
+    <!-- Edit screen: choices -->
+    <string name="less_of">%1$s: less</string>
+    <string name="more_of">%1$s: more</string>
+    <string name="unsaved_title">Save the changes?</string>
+    <string name="unsaved_text">You changed something but have not saved it.</string>
+    <string name="unsaved_drop">Leave without saving</string>
+    <string name="snooze_section">Snooze</string>
+    <string name="snooze_length">Length</string>
+    <string name="snooze_count">How often</string>
+    <plurals name="times">
+        <item quantity="one">once</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
+    <string name="snooze_unlimited">No limit</string>
+    <string name="max_volume_note">Even if your phone’s alarm volume is low</string>
+    <string name="gradual">Start quietly</string>
+    <string name="gradual_note">Full volume after a minute</string>
+    <string name="wake_check">Check on me 5 minutes later</string>
+    <string name="wake_check_note">No answer within 2 minutes and it rings again</string>
+    <string name="sound_phone">Your phone’s sounds</string>
+    <string name="sound_file">Choose a sound file</string>
+    <string name="sound_own">My sound</string>
+    <string name="sound_unreadable">This sound can’t be used. Try another one.</string>
+    <string name="preview_stop">Stop</string>
+    <string-array name="math_notes">
+        <item>1 problem, like 27 + 15</item>
+        <item>2 problems, like 7 × 12 + 48</item>
+        <item>3 problems, like 17 × 24 − 130</item>
+    </string-array>
+    <string-array name="memory_notes">
+        <item>Remember 3 of 9 squares, once</item>
+        <item>Remember 4 of 16 squares, twice</item>
+        <item>Remember 6 of 16 squares, three times</item>
+    </string-array>
+    <string-array name="typing_notes">
+        <item>Type 1 sentence</item>
+        <item>Type 2 sentences</item>
+        <item>Type 3 sentences</item>
+    </string-array>
+
+    <!-- Onboarding: the coach -->
+    <string name="meet_line">I’m your coach. Mornings are *my business!*</string>
+    <string name="hear_coach">Hear the coach</string>
+    <string name="time_line">What time do you get up? *Be honest.*</string>
+    <string name="checks_line">I can’t shout with *my hands tied!*</string>
+    <string name="checks_line_ready">All clear. Now *nobody stops me!*</string>
+    <string name="trial_offer">Shall we have *a rehearsal?*</string>
+    <string name="trial_quiet">Quiet trial</string>
+    <string name="trial_quiet_note">Starts as a whisper and stays within your phone’s alarm volume</string>
+    <string name="first_alarm">First alarm: %1$s, %2$s</string>
+    <string name="step_of">Step %1$d of %2$d</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_alarms">Alarm</string>
+    <string name="settings_reliability_ok">Nothing in the way</string>
+    <string name="settings_reliability_bad">Something needs fixing</string>
+    <string name="settings_trial">Trial alarm</string>
+    <string name="settings_trial_note">Hear what mornings will sound like</string>
+    <string name="settings_defaults">Settings for new alarms</string>
+    <string name="settings_defaults_note">Mission, sound, snooze</string>
+    <string name="settings_evening">In the evening</string>
+    <string name="bedtime">Bedtime reminder</string>
+    <string name="bedtime_note">Tells you when it is time for bed</string>
+    <string name="bedtime_lead">Before the alarm</string>
+    <string name="battery_warning">Low battery warning</string>
+    <string name="battery_warning_note">If the battery is nearly empty the evening before an alarm</string>
+    <string name="settings_look">Look</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_help">Help and about</string>
+    <string name="settings_report">Report a problem</string>
+    <string name="settings_report_note">Opens your mail app. You decide what to send.</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="terms_title">Terms of use</string>
+    <string name="licences_title">Licences</string>
+    <string name="licences_text">WakeCoach is built on the open work of these people. Thank you!</string>
+    <string name="report_ask">What happened? You can write it here:</string>
+    <string name="report_details">Technical details. Delete any line you would rather not send:</string>
+    <string name="report_subject">WakeCoach: problem report</string>
+
+    <!-- Evening notices -->
+    <string name="bedtime_channel_name">Bedtime reminder</string>
+    <string name="bedtime_channel_description">Only if you turn it on in the settings</string>
+    <string name="bedtime_title">Alarm set for %1$s</string>
+    <string name="bedtime_text">Go to bed now and you get %1$s of sleep.</string>
+    <string name="bedtime_text_2">The pillow is ready and so am I. %1$s until the whistle.</string>
+    <string name="bedtime_last">Nobody listens to me. I’ll stay quiet until you open the app again.</string>
+    <string name="battery_title">Battery at %1$d percent</string>
+    <string name="battery_text">If the phone dies, I can’t wake you at %1$s. Plug it in.</string>
+
+    <!-- Privacy and terms: headings and paragraphs take turns -->
+    <string-array name="privacy_text">
+        <item>In short</item>
+        <item>WakeCoach collects nothing about you. The app does not even have permission to use the internet, so nothing can leave your phone by itself. There are no ads, no accounts and no tracking.</item>
+        <item>What stays on your phone</item>
+        <item>Your alarms and settings, a record of your last 30 alarms (when they rang and how they ended) and a copy of any sound you choose yourself. If you delete the app, they are deleted too.</item>
+        <item>Backups</item>
+        <item>If you have turned on Android’s own backup, your alarms and settings may be part of it, so they are there on your next phone. That backup belongs to your account. We cannot see it.</item>
+        <item>Permissions</item>
+        <item>Notifications and full-screen alarms, to show the alarm over the lock screen. Exact alarms, to ring on time. Starting with the phone, to set your alarms again after a restart. Vibration and staying awake, while the alarm rings.</item>
+        <item>If you write to us</item>
+        <item>“Report a problem” opens your own mail app. The message shows your app version, phone model, permission states and the last alarms, and you can delete any of it before you send it. We use your message only to help you and to fix the problem.</item>
+        <item>Questions</item>
+        <item>Write to {email}. If this page changes, the new text comes with an update of the app.\n\nLast change: 25 December 2026</item>
+    </string-array>
+    <string-array name="terms_text">
+        <item>What WakeCoach does</item>
+        <item>It rings at the time you set and stops when you solve a mission. It rings for 10 minutes, rests for 5, and does that up to three times.</item>
+        <item>Don’t make it your only alarm for vital things</item>
+        <item>A phone can run out of battery, be switched off, or stop an app by itself. For medicine, a flight, an exam or anything you must not miss, set a second alarm on another device as well.</item>
+        <item>Sound</item>
+        <item>With “Ring at maximum volume” the alarm is loud on purpose. Keep the phone away from your ear, and think of babies and people with a heart condition who sleep nearby.</item>
+        <item>Emergency stop</item>
+        <item>If something is wrong, hold “Emergency stop” on the alarm screen for 30 seconds. The alarm stops without a mission.</item>
+        <item>Responsibility</item>
+        <item>We do our best to make every alarm ring, but we cannot promise that it always will. As far as the law allows, we are not liable for the consequences of a missed or late alarm. Your legal rights as a consumer stay as they are.</item>
+        <item>Questions</item>
+        <item>Write to {email}.\n\nLast change: 25 December 2026</item>
     </string-array>
 </resources>

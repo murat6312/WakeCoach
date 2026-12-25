@@ -11,10 +11,19 @@ import com.mehmetmetintekin.gorevlialarm.data.Alarm
 import com.mehmetmetintekin.gorevlialarm.data.AlarmStore
 import com.mehmetmetintekin.gorevlialarm.data.AppPrefs
 import com.mehmetmetintekin.gorevlialarm.data.DeviceFile
+import com.mehmetmetintekin.gorevlialarm.data.Difficulty
 import com.mehmetmetintekin.gorevlialarm.data.PremiumGate
+import com.mehmetmetintekin.gorevlialarm.data.SoundLibrary
 import com.mehmetmetintekin.gorevlialarm.scheduling.AlarmEngine
 import com.mehmetmetintekin.gorevlialarm.scheduling.AndroidPhone
+import com.mehmetmetintekin.gorevlialarm.scheduling.EveningNotices
+import java.util.Date
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 class AppContainer(private val context: Context) {
     /** What is ringing, planned and snoozed. Belongs to this phone, so it is not backed up. */
@@ -22,17 +31,44 @@ class AppContainer(private val context: Context) {
     val alarmStore = AlarmStore(DeviceFile(context, "wakecoach_dps"), DeviceFile(context, "wakecoach_dps_backup"))
     val engine = AlarmEngine(alarmStore, engineState, AndroidPhone(context, engineState))
     val prefs = AppPrefs(context)
+    val sounds = SoundLibrary(context)
     val premiumGate = PremiumGate(prefs)
+    val evening = EveningNotices(context, engine, prefs, engineState, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
 
     /** Shared by the ring screen and the ringing service, which live in the same process. */
     val ringScreenOpen = MutableStateFlow(false)
     /** elapsedRealtime of the last touch on the ring screen: the alarm is quieter while solving. */
     var lastTouchAt = 0L
 
-    /** The trial alarm of the onboarding is not in the list; it rings with the defaults. */
+    /** Shown with "undo" in the list, wherever it was deleted. */
+    val justDeleted = MutableStateFlow<Alarm?>(null)
+
+    fun delete(alarm: Alarm) {
+        engine.delete(alarm.id)
+        justDeleted.value = alarm
+    }
+
+    /** On disk: the trial must not turn loud because the process died within its 15 seconds. */
+    var trialIsQuiet: Boolean
+        get() = engineState.get(KEY_QUIET_TRIAL) != null
+        set(value) = engineState.put(KEY_QUIET_TRIAL, if (value) "1" else null)
+
+    /** The trial alarm is not in the list; it comes with an easy mission. */
     fun alarmFor(id: Int): Alarm? = alarmStore.get(id)
-        ?: Alarm(id = id, hour = 0, minute = 0, label = context.getString(R.string.test_alarm_label))
-            .takeIf { id == AlarmEngine.TEST_ALARM_ID }
+        ?: Alarm(
+            id = id, hour = 0, minute = 0, label = context.getString(R.string.test_alarm_label),
+            difficulty = Difficulty.EASY, maxVolume = !trialIsQuiet, gradual = trialIsQuiet,
+        ).takeIf { id == AlarmEngine.TEST_ALARM_ID }
+
+    /** Forgets copied sounds that no alarm uses any more. */
+    suspend fun cleanSounds() {
+        val used = alarmStore.alarms.value + prefs.defaults.first() + listOfNotNull(justDeleted.value)
+        withContext(Dispatchers.IO) { sounds.clean(used.mapNotNull { it.customSound }) }
+    }
+
+    private companion object {
+        const val KEY_QUIET_TRIAL = "quiet_trial"
+    }
 }
 
 class WakeCoachApp : Application() {
@@ -45,6 +81,7 @@ class WakeCoachApp : Application() {
         container = AppContainer(applicationContext)
         createChannels()
         keepRingingAfterRepeatedCrashes()
+        container.evening.start()
     }
 
     /**
@@ -59,6 +96,8 @@ class WakeCoachApp : Application() {
             val now = SystemClock.elapsedRealtime()
             val previous = container.engineState.get(KEY_LAST_CRASH)?.toLongOrNull()
             container.engineState.put(KEY_LAST_CRASH, now.toString())
+            // Stays on the phone; the user can see it in the mail before reporting a problem.
+            container.engineState.put(KEY_LAST_ERROR, "${Date()}: " + error.stackTraceToString().take(1_500))
             val repeated = previous != null && now - previous in 0..3 * 60_000L
             if (repeated && container.engine.session.value != null) Process.killProcess(Process.myPid())
             else report?.uncaughtException(thread, error)
@@ -93,16 +132,37 @@ class WakeCoachApp : Application() {
         ).apply {
             description = getString(R.string.info_channel_description)
         }
+        val check = NotificationChannel(
+            CHECK_CHANNEL_ID,
+            getString(R.string.check_channel_name),
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = getString(R.string.check_channel_description)
+            enableVibration(true)
+            setShowBadge(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+        val bedtime = NotificationChannel(
+            BEDTIME_CHANNEL_ID,
+            getString(R.string.bedtime_channel_name),
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            description = getString(R.string.bedtime_channel_description)
+            setShowBadge(false)
+        }
         getSystemService(NotificationManager::class.java)
-            .createNotificationChannels(listOf(ringing, quiet, info))
+            .createNotificationChannels(listOf(ringing, quiet, info, check, bedtime))
     }
 
     companion object {
         private const val KEY_LAST_CRASH = "last_crash"
+        const val KEY_LAST_ERROR = "last_error"
 
         const val ALARM_CHANNEL_ID = "wakecoach_alarm"
         const val QUIET_CHANNEL_ID = "wakecoach_ring_open"
         const val INFO_CHANNEL_ID = "wakecoach_info"
+        const val CHECK_CHANNEL_ID = "wakecoach_check"
+        const val BEDTIME_CHANNEL_ID = "wakecoach_bedtime"
 
         fun container(context: Context): AppContainer =
             (context.applicationContext as WakeCoachApp).container

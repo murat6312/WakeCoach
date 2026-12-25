@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 11 and older. What is ringing or snoozed on this phone means nothing on the next one. -->
 <full-backup-content>
+    <!-- Copied sounds could use up the 25 MB a backup may have; the alarms matter more. -->
+    <exclude domain="device_file" path="sounds" />
     <exclude domain="device_sharedpref" path="wakecoach_engine.xml" />
 </full-backup-content>

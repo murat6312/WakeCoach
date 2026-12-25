@@ -34,6 +34,8 @@ class FakePhone(start: String, zone: String = "Europe/Istanbul") : Phone {
     val sound = mutableListOf<String>()
     val notices = mutableListOf<String>()
     var breakNotice: String? = null
+    var awakeNotice: String? = null
+    val snoozeNotices = mutableMapOf<Int, String>()
 
     override var isRinging = false
         private set
@@ -80,6 +82,22 @@ class FakePhone(start: String, zone: String = "Europe/Istanbul") : Phone {
 
     override fun hideBreak() {
         breakNotice = null
+    }
+
+    override fun showSnooze(alarmId: Int, until: Long) {
+        snoozeNotices[alarmId] = text(until)
+    }
+
+    override fun hideSnooze(alarmId: Int) {
+        snoozeNotices.remove(alarmId)
+    }
+
+    override fun askAwake(until: Long) {
+        awakeNotice = text(until)
+    }
+
+    override fun hideAwake() {
+        awakeNotice = null
     }
 
     fun clock(): String = text(now.toInstant().toEpochMilli())
@@ -131,6 +149,9 @@ class FakePhone(start: String, zone: String = "Europe/Istanbul") : Phone {
         if (isRinging) sound[sound.lastIndex] += clock()
         isRinging = false
         registered.clear()
+        breakNotice = null
+        awakeNotice = null
+        snoozeNotices.clear()
         now = now.plusMinutes(minutes)
         startProcess()
         engine.restore()

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same head in one colour, for themed icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="53.6" android:translateY="54.6" android:rotation="-9" android:scaleX="0.332" android:scaleY="0.332">
+        <group android:translateX="-122" android:translateY="-93">
+            <path android:fillColor="#FFFFFF" android:pathData="M147.76,51Q171.28,43 194.8,22A14.5,67 0 0,0 194.8,162Q171.28,141 147.76,133Z" />
+            <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M176.8,92a18,70 0 1,0 36,0a18,70 0 1,0 -36,0zM184.3,92a11.5,57 0 1,0 23,0a11.5,57 0 1,0 -23,0z" />
+            <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M78,40Q112,32 134,44Q141,92 134,140Q110,152 74,146Q38,138 38,92Q38,48 78,40ZM61,92a15,18 0 1,0 30,0a15,18 0 1,0 -30,0zM95,90a15,18 0 1,0 30,0a15,18 0 1,0 -30,0z" />
+            <path android:fillColor="#FFFFFF" android:pathData="M73,93a8,8 0 1,0 16,0a8,8 0 1,0 -16,0z" />
+            <path android:fillColor="#FFFFFF" android:pathData="M107,91a8,8 0 1,0 16,0a8,8 0 1,0 -16,0z" />
+        </group>
+    </group>
+</vector>

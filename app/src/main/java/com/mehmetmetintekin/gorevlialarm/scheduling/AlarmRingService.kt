@@ -55,8 +55,11 @@ class AlarmRingService : Service() {
 
         holdWakeLock()
         player?.stop()
-        container.lastTouchAt = 0
-        player = RingPlayer(this, alarm, container.engineState) { container.lastTouchAt }.also { it.start() }
+        player = RingPlayer(
+            this, alarm, container.engineState, container.sounds,
+            // Whoever slept through a whole round gets the next one at full volume.
+            quietStartAt = session.startedAt.takeIf { alarm.gradual && session.round == 1 },
+        ) { container.lastTouchAt }.also { it.start() }
 
         handler.removeCallbacks(roundOver)
         handler.postDelayed(roundOver, (session.roundEndsAt - System.currentTimeMillis()).coerceIn(0, AlarmEngine.ROUND_MS))

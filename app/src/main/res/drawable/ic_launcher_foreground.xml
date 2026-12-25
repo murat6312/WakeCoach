@@ -1,30 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The coach in full voice. Also on the start screen. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Alarm bell -->
-    <group
-        android:scaleX="0.5"
-        android:scaleY="0.5"
-        android:translateX="27"
-        android:translateY="27">
-        <path
-            android:fillColor="#FF7A3D"
-            android:pathData="M54,22c-13.3,0 -24,10.7 -24,24v14l-6,8v4h60v-4l-6,-8V46c0,-13.3 -10.7,-24 -24,-24z" />
-        <path
-            android:fillColor="#FF7A3D"
-            android:pathData="M46,76c0,4.4 3.6,8 8,8s8,-3.6 8,-8H46z" />
-        <path
-            android:fillColor="#FFB38A"
-            android:pathData="M22,30l-8,-8 4,-4 8,8z" />
-        <path
-            android:fillColor="#FFB38A"
-            android:pathData="M86,30l8,-8 -4,-4 -8,8z" />
-        <!-- Megaphone accent (coach) -->
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M48,44l12,-6v20l-12,-6v6h-4V44h4z" />
+    <group android:translateX="53.6" android:translateY="54.6" android:rotation="-9" android:scaleX="0.332" android:scaleY="0.332">
+        <group android:translateX="-122" android:translateY="-93">
+            <path android:fillColor="#FFC94A" android:pathData="M132.64,58Q166.24,44 193.12,24Q208.24,92 193.12,160Q166.24,140 132.64,126Z" />
+            <path android:fillColor="#F0AE2B" android:pathData="M132.64,110Q166.24,122 198.16,134Q196.48,149 193.12,160Q166.24,140 132.64,126Z" />
+            <path android:fillColor="#FFDF8C" android:pathData="M176.8,92a18,70 0 1,0 36,0a18,70 0 1,0 -36,0z" />
+            <path android:fillColor="#7A1E2C" android:pathData="M182.8,92a13,61 0 1,0 26,0a13,61 0 1,0 -26,0z" />
+            <group>
+                <clip-path android:pathData="M182.8,92a13,61 0 1,0 26,0a13,61 0 1,0 -26,0z" />
+                <path android:fillColor="#561220" android:pathData="M179.8,92a9,47 0 1,0 18,0a9,47 0 1,0 -18,0z" />
+                <path android:fillColor="#FF8D7A" android:pathData="M187.3,121a9.5,30 0 1,0 19,0a9.5,30 0 1,0 -19,0z" />
+            </group>
+            <path android:fillColor="#FF6B4A" android:pathData="M78,40Q112,32 140,46Q146,92 140,138Q110,152 74,146Q38,138 38,92Q38,48 78,40Z" />
+            <group>
+                <clip-path android:pathData="M78,40Q112,32 140,46Q146,92 140,138Q110,152 74,146Q38,138 38,92Q38,48 78,40Z" />
+                <path android:fillColor="#E24E33" android:pathData="M30,112Q88,130 150,114V160H30Z" />
+                <path android:fillColor="#FF8F72" android:pathData="M52,66Q62,50 86,47Q98,47 94,54Q74,58 62,70Q52,76 52,66Z" />
+            </group>
+            <path android:fillColor="#2A1E3F" android:pathData="M134,45Q143,47 143,54Q148,92 143,130Q142,137 134,139Q143,92 134,45Z" />
+            <path android:fillColor="#FFFFFF" android:pathData="M61,90a15,18.5 0 1,0 30,0a15,18.5 0 1,0 -30,0z" />
+            <path android:fillColor="#FFFFFF" android:pathData="M97,88a15,18.5 0 1,0 30,0a15,18.5 0 1,0 -30,0z" />
+            <path android:fillColor="#2A1E3F" android:pathData="M73.6,91a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0z" />
+            <path android:fillColor="#2A1E3F" android:pathData="M109.6,89a8.4,8.4 0 1,0 16.8,0a8.4,8.4 0 1,0 -16.8,0z" />
+            <path android:fillColor="#FFFFFF" android:pathData="M82.3,87.6a2.7,2.7 0 1,0 5.4,0a2.7,2.7 0 1,0 -5.4,0z" />
+            <path android:fillColor="#FFFFFF" android:pathData="M118.3,85.6a2.7,2.7 0 1,0 5.4,0a2.7,2.7 0 1,0 -5.4,0z" />
+            <path android:strokeColor="#2A1E3F" android:strokeWidth="8.5" android:strokeLineCap="round" android:pathData="M62.71,59.77L87.29,68.23" />
+            <path android:strokeColor="#2A1E3F" android:strokeWidth="8.5" android:strokeLineCap="round" android:pathData="M100.86,66.66L125.14,57.34" />
+        </group>
     </group>
 </vector>

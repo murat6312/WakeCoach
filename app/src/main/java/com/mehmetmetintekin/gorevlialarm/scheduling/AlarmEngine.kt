@@ -1,27 +1,31 @@
 package com.mehmetmetintekin.gorevlialarm.scheduling
 
+import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.coerceAtMost
 import com.mehmetmetintekin.gorevlialarm.data.Alarm
 import com.mehmetmetintekin.gorevlialarm.data.AlarmStore
 import com.mehmetmetintekin.gorevlialarm.data.KeyValue
+import java.time.Instant
+import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.time.Instant
-import java.time.ZonedDateTime
 
 /** Why the system wakes us up. Each kind has its own registration per alarm. */
 enum class FireKind {
     /** The time the user set. */
     MAIN,
-    /** Five minutes after a snooze. */
+    /** The end of a snooze. */
     SNOOZE,
     /** The end of a silent break between two rounds. */
     RESUME,
     /** A check, every few seconds while ringing, that the sound has not died with the process. */
     WATCH,
+    /** "Still awake?" is asked, or its answer has not come. */
+    CHECK,
 }
 
 /**
@@ -38,9 +42,29 @@ data class RingSession(
     val roundStartedAt: Long = startedAt,
     /** Set during the break: when the next round starts. */
     val resumeAt: Long? = null,
+    /** Snoozes used up this morning. */
+    val snoozed: Int = 0,
+    /** The first ring of this morning, before any snooze. */
+    val since: Long = startedAt,
 ) {
     val roundEndsAt: Long get() = roundStartedAt + AlarmEngine.ROUND_MS
 }
+
+@Serializable
+data class Snooze(val until: Long, val count: Int, val since: Long)
+
+/** The user is up; at [askAt] the coach makes sure. */
+@Serializable
+data class WakeCheck(val alarmId: Int, val askAt: Long) {
+    val answerBy: Long get() = askAt + AlarmEngine.ANSWER_MS
+}
+
+/** A solved mission, for the screen that says well done. [streak] is 0 after the trial alarm. */
+data class WakeUp(val alarmId: Int, val rangAt: Long, val upAt: Long, val streak: Int)
+
+/** Mornings in a row. Days without an alarm do not count against anyone. */
+@Serializable
+private data class Streak(val mornings: Int, val lastDay: Long)
 
 enum class Outcome { SOLVED, SNOOZED, EMERGENCY_STOPPED, TIMED_OUT, MISSED, REPLACED }
 
@@ -70,6 +94,11 @@ interface Phone {
     fun showMissed(plannedAt: Long, rang: Boolean)
     fun showBreak(resumeAt: Long)
     fun hideBreak()
+    fun showSnooze(alarmId: Int, until: Long)
+    fun hideSnooze(alarmId: Int)
+    /** "Still awake?" It rings again unless [AlarmEngine.awake] is called before [until]. */
+    fun askAwake(until: Long)
+    fun hideAwake()
 }
 
 /**
@@ -96,14 +125,23 @@ class AlarmEngine(
         set(value) {
             field = value
             write(KEY_PLANNED, value)
+            _next.value = value.values.minOrNull()
         }
 
-    /** Alarm id → when the snooze ends. */
-    private var snoozes: Map<Int, Long> = read(KEY_SNOOZES) ?: emptyMap()
-        set(value) {
-            field = value
-            write(KEY_SNOOZES, value)
-        }
+    private val _next = MutableStateFlow(planned.values.minOrNull())
+    /** When the next alarm is set to ring; snoozes and checks do not count. */
+    val next: StateFlow<Long?> = _next.asStateFlow()
+
+    private val _snoozes = MutableStateFlow<Map<Int, Snooze>>(read(KEY_SNOOZES) ?: emptyMap())
+    /** Alarm id → its running snooze. */
+    val snoozes: StateFlow<Map<Int, Snooze>> = _snoozes.asStateFlow()
+
+    private val _wakeCheck = MutableStateFlow<WakeCheck?>(read(KEY_WAKE_CHECK))
+    val wakeCheck: StateFlow<WakeCheck?> = _wakeCheck.asStateFlow()
+
+    private val _wakeUp = MutableStateFlow<WakeUp?>(null)
+    /** Not saved: praise that arrives an hour later is no use. */
+    val wakeUp: StateFlow<WakeUp?> = _wakeUp.asStateFlow()
 
     // --- Changes made by the user -----------------------------------------------------------
 
@@ -116,13 +154,49 @@ class AlarmEngine(
     }
 
     fun setEnabled(id: Int, enabled: Boolean) {
-        store.get(id)?.let { save(it.copy(enabled = enabled)) }
+        store.get(id)?.let { save(it.copy(enabled = enabled, skipDay = null)) }
     }
 
     fun delete(id: Int) {
         store.save(store.alarms.value.filterNot { it.id == id })
         unregister(id)
     }
+
+    /** Its number may belong to a newer alarm by now. */
+    fun undelete(alarm: Alarm) {
+        save(if (store.get(alarm.id) == null) alarm else alarm.copy(id = store.nextId()))
+    }
+
+    /** The next ring of a repeating alarm does not happen; a running snooze still does. */
+    fun skipNext(id: Int) {
+        val alarm = store.get(id)?.takeIf { it.isRepeating } ?: return
+        setSkipDay(alarm, alarm.nextTriggerAt(now())?.toLocalDate()?.toEpochDay())
+    }
+
+    fun unskip(id: Int) {
+        store.get(id)?.let { setSkipDay(it, null) }
+    }
+
+    private fun setSkipDay(alarm: Alarm, day: Long?) {
+        val changed = alarm.copy(skipDay = day)
+        store.save(store.alarms.value.map { if (it.id == alarm.id) changed else it })
+        if (changed.enabled) register(changed)
+    }
+
+    /** One ring, [minutes] from now, set up like [like]. Quick alarms that have rung make room. */
+    fun addQuick(minutes: Int, like: Alarm): Alarm {
+        store.alarms.value.filter { it.quick && !it.enabled && !isBusy(it.id) }.forEach { delete(it.id) }
+        val at = now().plusMinutes(minutes.toLong()).plusSeconds(30) // to the nearest minute
+        return save(
+            like.copy(
+                id = store.nextId(), hour = at.hour, minute = at.minute, quick = true, enabled = true,
+                repeatDays = emptySet(), day = null, skipDay = null,
+            )
+        )
+    }
+
+    private fun isBusy(id: Int) =
+        _session.value?.alarmId == id || id in _snoozes.value || _wakeCheck.value?.alarmId == id
 
     /** Rings once, 15 seconds from now, with default settings. Not part of the list or the record. */
     fun scheduleTestAlarm() = phone.register(FireKind.MAIN, TEST_ALARM_ID, millis() + TEST_DELAY_MS)
@@ -133,11 +207,13 @@ class AlarmEngine(
         val current = _session.value
         when (kind) {
             FireKind.WATCH, FireKind.RESUME -> if (current?.alarmId == alarmId) ring(current)
+            FireKind.CHECK -> check()
             FireKind.MAIN, FireKind.SNOOZE -> {
                 val alarm = store.get(alarmId)
                 if (alarm == null && alarmId != TEST_ALARM_ID) return
                 if (current?.alarmId == alarmId && !isStale(current)) return ring(current)
-                val due = if (kind == FireKind.MAIN) planned[alarmId] else snoozes[alarmId]
+                val snooze = _snoozes.value[alarmId]?.takeIf { kind == FireKind.SNOOZE }
+                val due = if (kind == FireKind.MAIN) planned[alarmId] else snooze?.until
                 if (alarm != null) {
                     // When the clock jumps over an alarm, the system fires it and reports the new
                     // clock at the same time. If restore() was first, there is nothing left to do;
@@ -145,19 +221,30 @@ class AlarmEngine(
                     if (due == null && (kind == FireKind.SNOOZE || !alarm.enabled)) return
                     if (due != null && due > millis() + SOON_MS) return phone.register(kind, alarmId, due)
                 }
-                if (current != null) {
-                    finish(current, if (isStale(current)) Outcome.TIMED_OUT else Outcome.REPLACED, silence = false)
-                }
-
-                snoozes = snoozes - alarmId
                 planned = planned - alarmId
                 // Save what follows first, whatever happens to this ring: a repeating alarm
                 // is set for its next day, a one-shot alarm is off.
                 if (alarm != null && kind == FireKind.MAIN && !alarm.isRepeating) turnOff(alarm)
                 if (alarm != null && alarm.enabled && alarm.isRepeating) register(alarm, after = due)
-                ring(RingSession(alarmId, plannedAt = due ?: millis(), startedAt = millis()))
+                start(alarmId, plannedAt = due ?: millis(), snooze)
             }
         }
+    }
+
+    /** A new ring takes over from whatever was going on. */
+    private fun start(alarmId: Int, plannedAt: Long, snooze: Snooze? = null) {
+        _session.value?.let {
+            finish(it, if (isStale(it)) Outcome.TIMED_OUT else Outcome.REPLACED, silence = false)
+        }
+        ring(
+            RingSession(
+                alarmId, plannedAt, startedAt = millis(),
+                snoozed = snooze?.count ?: 0, since = snooze?.since ?: millis(),
+            )
+        )
+        dropSnooze(alarmId)
+        awake()
+        _wakeUp.value = null
     }
 
     /**
@@ -187,15 +274,19 @@ class AlarmEngine(
                 }
             }
         }
-        for ((id, until) in snoozes) {
+        for ((id, snooze) in _snoozes.value) {
             when {
-                time > until + LATE_MS -> {
-                    snoozes = snoozes - id
-                    if (time - until < FORGET_MS) reportMissed(id, until)
+                time > snooze.until + LATE_MS -> {
+                    dropSnooze(id)
+                    if (time - snooze.until < FORGET_MS) reportMissed(id, snooze.until)
                 }
                 // Never further away than a full snooze: the clock may have been moved back.
-                else -> snooze(id, until.coerceIn(time + SOON_MS, time + SNOOZE_MS))
+                else -> snooze(id, snooze.copy(until = snooze.until.coerceIn(time + SOON_MS, time + snoozeMs(id))))
             }
+        }
+        _wakeCheck.value?.let { check ->
+            if (time > check.answerBy + LATE_MS) awake()
+            else planCheck(check.copy(askAt = check.askAt.coerceAtMost(time + CHECK_MS)))
         }
     }
 
@@ -219,14 +310,76 @@ class AlarmEngine(
 
     // --- How a ringing alarm ends -------------------------------------------------------------
 
-    fun solved() = end(Outcome.SOLVED)
+    fun solved() {
+        val current = _session.value ?: return
+        val trial = current.alarmId == TEST_ALARM_ID
+        // Before the session ends: the ring screen closes when both are gone.
+        _wakeUp.value = WakeUp(current.alarmId, current.since, millis(), if (trial) 0 else countMorning())
+        end(Outcome.SOLVED)
+        if (store.get(current.alarmId)?.wakeCheck == true) checkLater(true)
+    }
+
+    fun wakeUpSeen() {
+        _wakeUp.value = null
+    }
 
     fun emergencyStop() = end(Outcome.EMERGENCY_STOPPED)
 
+    fun canSnooze(): Boolean {
+        val current = _session.value ?: return false
+        val alarm = store.get(current.alarmId) ?: return false
+        return alarm.snoozeEnabled && (alarm.snoozeLimit == 0 || current.snoozed < alarm.snoozeLimit)
+    }
+
     fun snooze() {
-        val current = _session.value ?: return
-        snooze(current.alarmId, millis() + SNOOZE_MS)
+        val current = _session.value?.takeIf { canSnooze() } ?: return
+        snooze(current.alarmId, Snooze(millis() + snoozeMs(current.alarmId), current.snoozed + 1, current.since))
         finish(current, Outcome.SNOOZED)
+    }
+
+    /** Up before the snooze is over: the mission comes now. A free way out would undo the alarm. */
+    fun endSnooze(alarmId: Int) {
+        val snooze = _snoozes.value[alarmId] ?: return
+        start(alarmId, plannedAt = millis(), snooze)
+    }
+
+    // --- "Still awake?" -----------------------------------------------------------------------------
+
+    /** For the alarm just solved: ask in five minutes, or not after all. */
+    fun checkLater(on: Boolean) {
+        if (!on) return awake()
+        val alarmId = _wakeUp.value?.alarmId?.takeIf { store.get(it) != null } ?: return
+        planCheck(WakeCheck(alarmId, askAt = millis() + CHECK_MS))
+    }
+
+    /** The answer, and the end of the check. */
+    fun awake() {
+        val check = _wakeCheck.value ?: return
+        remember(null as WakeCheck?)
+        phone.unregister(FireKind.CHECK, check.alarmId)
+        phone.hideAwake()
+    }
+
+    private fun check() {
+        val check = _wakeCheck.value ?: return
+        when {
+            millis() < check.askAt -> planCheck(check)
+            millis() < check.answerBy -> {
+                phone.askAwake(check.answerBy)
+                phone.register(FireKind.CHECK, check.alarmId, check.answerBy)
+            }
+            else -> start(check.alarmId, plannedAt = check.answerBy)
+        }
+    }
+
+    private fun planCheck(check: WakeCheck) {
+        remember(check)
+        phone.register(FireKind.CHECK, check.alarmId, check.askAt.coerceAtLeast(millis() + SOON_MS))
+    }
+
+    private fun remember(check: WakeCheck?) {
+        _wakeCheck.value = check
+        write(KEY_WAKE_CHECK, check)
     }
 
     /** For the ring screen, once it is in front: starts the sound if the system had refused to. */
@@ -250,6 +403,20 @@ class AlarmEngine(
         phone.showBreak(resumeAt)
     }
 
+    private fun countMorning(): Int {
+        val today = now().toLocalDate().toEpochDay()
+        val before = read<Streak>(KEY_STREAK) ?: Streak(0, lastDay = today - 1)
+        val streak = if (before.lastDay == today && before.mornings > 0) before else Streak(before.mornings + 1, today)
+        write(KEY_STREAK, streak)
+        return streak.mornings
+    }
+
+    /** Slept through every round. Someone who was up today already may sleep through a nap alarm. */
+    private fun breakStreak() {
+        val today = now().toLocalDate().toEpochDay()
+        if (read<Streak>(KEY_STREAK)?.lastDay != today) write(KEY_STREAK, Streak(0, today - 1))
+    }
+
     private fun end(outcome: Outcome) {
         _session.value?.let { finish(it, outcome) }
     }
@@ -267,11 +434,12 @@ class AlarmEngine(
     }
 
     private fun finish(session: RingSession, outcome: Outcome, silence: Boolean = true) {
-        remember(null)
+        remember(null as RingSession?)
         phone.unregister(FireKind.WATCH, session.alarmId)
         phone.unregister(FireKind.RESUME, session.alarmId)
         phone.hideBreak()
         if (silence) phone.stopRinging()
+        if (outcome == Outcome.TIMED_OUT && session.alarmId != TEST_ALARM_ID) breakStreak()
         record(RingRecord(session.alarmId, session.plannedAt, session.startedAt, millis(), outcome))
     }
 
@@ -287,15 +455,30 @@ class AlarmEngine(
 
     private fun unregister(alarmId: Int) {
         planned = planned - alarmId
-        snoozes = snoozes - alarmId
         phone.unregister(FireKind.MAIN, alarmId)
-        phone.unregister(FireKind.SNOOZE, alarmId)
+        dropSnooze(alarmId)
+        if (_wakeCheck.value?.alarmId == alarmId) awake()
     }
 
-    private fun snooze(alarmId: Int, until: Long) {
-        snoozes = snoozes + (alarmId to until)
-        phone.register(FireKind.SNOOZE, alarmId, until)
+    private fun snooze(alarmId: Int, snooze: Snooze) {
+        remember(_snoozes.value + (alarmId to snooze))
+        phone.register(FireKind.SNOOZE, alarmId, snooze.until)
+        phone.showSnooze(alarmId, snooze.until)
     }
+
+    private fun dropSnooze(alarmId: Int) {
+        if (alarmId !in _snoozes.value) return
+        remember(_snoozes.value - alarmId)
+        phone.unregister(FireKind.SNOOZE, alarmId)
+        phone.hideSnooze(alarmId)
+    }
+
+    private fun remember(snoozes: Map<Int, Snooze>) {
+        _snoozes.value = snoozes
+        write(KEY_SNOOZES, snoozes)
+    }
+
+    private fun snoozeMs(alarmId: Int): Long = (store.get(alarmId)?.snoozeMinutes ?: 5) * 60_000L
 
     private fun turnOff(alarm: Alarm) =
         store.save(store.alarms.value.map { if (it.id == alarm.id) it.copy(enabled = false) else it })
@@ -331,10 +514,11 @@ class AlarmEngine(
         const val ROUNDS = 3
         const val ROUND_MS = 10 * 60_000L
         const val BREAK_MS = 5 * 60_000L
-        const val SNOOZE_MINUTES = 5
-        const val SNOOZE_MS = SNOOZE_MINUTES * 60_000L
+        const val CHECK_MINUTES = 5
+        const val CHECK_MS = CHECK_MINUTES * 60_000L
+        const val ANSWER_MS = 2 * 60_000L
 
-        private const val TEST_DELAY_MS = 15_000L
+        const val TEST_DELAY_MS = 15_000L
         /** A phone that restarts during the alarm still rings if it is back within this time. */
         private const val LATE_MS = 10 * 60_000L
         private const val FORGET_MS = 7 * 24 * 60 * 60_000L
@@ -345,5 +529,7 @@ class AlarmEngine(
         private const val KEY_HISTORY = "history"
         private const val KEY_PLANNED = "planned"
         private const val KEY_SNOOZES = "snoozes"
+        private const val KEY_WAKE_CHECK = "wake_check"
+        private const val KEY_STREAK = "streak"
     }
 }

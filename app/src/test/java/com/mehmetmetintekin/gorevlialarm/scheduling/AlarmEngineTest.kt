@@ -15,8 +15,8 @@ class AlarmEngineTest {
 
     // 25 December 2026 is a Friday.
     private val phone = FakePhone("2026-12-25T06:00")
-    private val daily = Alarm(id = 1, hour = 7, minute = 0, repeatDays = (1..7).toSet())
-    private val once = Alarm(id = 2, hour = 7, minute = 0)
+    private val daily = Alarm(id = 1, hour = 7, minute = 0, repeatDays = (1..7).toSet(), snoozeEnabled = true)
+    private val once = Alarm(id = 2, hour = 7, minute = 0, snoozeEnabled = true)
 
     private fun outcomes() = phone.engine.history.value.map { it.outcome }
 

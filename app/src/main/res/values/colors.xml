@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#1A1B2E</color>
-    <!-- Same as DayBackground in ui/theme/Theme.kt. -->
-    <color name="day_background">#FDF8F4</color>
+    <!-- Same names and values as in ui/theme/Theme.kt. -->
+    <color name="night">#3A2A63</color>
+    <!-- The coach himself; tints notifications. -->
+    <color name="coral">#D5402A</color>
+    <!-- Behind every page. -->
+    <color name="page">#FFF1DE</color>
 </resources>

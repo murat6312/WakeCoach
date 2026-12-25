@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The publisher's support address, the same as in its other apps. -->
+    <string name="support_email" translatable="false">murattekinmurattekin6316@gmail.com</string>
+</resources>

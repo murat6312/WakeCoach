@@ -1,21 +1,30 @@
 package com.mehmetmetintekin.gorevlialarm
 
-import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.mehmetmetintekin.gorevlialarm.data.ThemeChoice
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /** The clock and battery in the status bar must stay readable on both themes. */
 @RunWith(AndroidJUnit4::class)
 class StatusBarTest {
+
+    @Before
+    fun openOnTheList() = runBlocking {
+        val prefs = WakeCoachApp.container(ApplicationProvider.getApplicationContext()).prefs
+        prefs.setOnboardingCompleted()
+        prefs.setTheme(ThemeChoice.SYSTEM)
+    }
 
     @After
     fun backToLightMode() = setNightMode(false)
@@ -29,18 +38,17 @@ class StatusBarTest {
     private fun checkStatusBar(night: Boolean) {
         setNightMode(night)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            Thread.sleep(1_500) // the page itself says what the bars look like
             scenario.onActivity { activity ->
                 val window = activity.window
                 val darkIcons = WindowCompat.getInsetsController(window, window.decorView)
                     .isAppearanceLightStatusBars
                 assertEquals("dark status bar icons on a ${if (night) "dark" else "light"} theme", !night, darkIcons)
-                // Before Android 15 the bar has its own color; from 15 on the app draws behind it.
-                if (Build.VERSION.SDK_INT < 35) {
-                    @Suppress("DEPRECATION")
-                    val barIsLight = ColorUtils.calculateLuminance(window.statusBarColor) > 0.5
-                    assertTrue("status bar color matches the theme", barIsLight == !night)
-                }
             }
+            // The app draws behind the bar: its own colour has to be there, up to the edge.
+            val screen = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+            val barIsLight = ColorUtils.calculateLuminance(screen.getPixel(screen.width / 2, 3)) > 0.5
+            assertEquals("a ${if (night) "dark" else "light"} page behind the status bar", !night, barIsLight)
         }
     }
 

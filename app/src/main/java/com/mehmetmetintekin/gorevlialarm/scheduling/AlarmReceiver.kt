@@ -10,6 +10,8 @@ import com.mehmetmetintekin.gorevlialarm.WakeCoachApp
 class AlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_AWAKE) return WakeCoachApp.container(context).engine.awake()
+        if (intent.action == ACTION_EVENING) return goAsync().let { WakeCoachApp.container(context).evening.speak(it::finish) }
         val alarmId = intent.getIntExtra(EXTRA_ALARM_ID, Int.MIN_VALUE)
         if (alarmId == Int.MIN_VALUE) return
         // The system only stays awake until this method returns; the service takes over after.
@@ -23,6 +25,13 @@ class AlarmReceiver : BroadcastReceiver() {
     companion object {
         private const val EXTRA_ALARM_ID = "alarm_id"
         private const val EXTRA_KIND = "kind"
+        private const val ACTION_AWAKE = "com.mehmetmetintekin.gorevlialarm.AWAKE"
+        private const val ACTION_EVENING = "com.mehmetmetintekin.gorevlialarm.EVENING"
+
+        /** "Yes, I am still awake." */
+        fun awakeIntent(context: Context): Intent = Intent(context, AlarmReceiver::class.java).setAction(ACTION_AWAKE)
+
+        fun eveningIntent(context: Context): Intent = Intent(context, AlarmReceiver::class.java).setAction(ACTION_EVENING)
 
         fun intent(context: Context, kind: FireKind, alarmId: Int): Intent =
             Intent(context, AlarmReceiver::class.java)

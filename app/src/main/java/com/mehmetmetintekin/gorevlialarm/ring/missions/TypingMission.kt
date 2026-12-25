@@ -4,12 +4,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mehmetmetintekin.gorevlialarm.R
 import com.mehmetmetintekin.gorevlialarm.data.Difficulty
+import com.mehmetmetintekin.gorevlialarm.ui.parts.BigButton
 import kotlin.random.Random
 
 private fun requiredPhrases(difficulty: Difficulty): Int = when (difficulty) {
@@ -38,7 +40,14 @@ private fun requiredPhrases(difficulty: Difficulty): Int = when (difficulty) {
 }
 
 @Composable
-fun TypingMission(alarmKey: Int, difficulty: Difficulty, low: Boolean, onTyping: () -> Unit, onSuccess: () -> Unit) {
+fun TypingMission(
+    alarmKey: Int,
+    difficulty: Difficulty,
+    low: Boolean,
+    onTyping: () -> Unit,
+    onAnswer: (Boolean) -> Unit,
+    onSuccess: () -> Unit,
+) {
     val allPhrases = stringArrayResource(R.array.motivation_phrases)
     // Seed + index survive rotation/process death; the phrase order re-derives from the seed.
     val seed = rememberSaveable(alarmKey, key = "typing_seed") { Random.nextLong() }
@@ -52,11 +61,13 @@ fun TypingMission(alarmKey: Int, difficulty: Difficulty, low: Boolean, onTyping:
     fun check() {
         if (!phraseMatches(input, phrases[index])) {
             isError = true
+            onAnswer(false)
         } else if (index + 1 >= phrases.size) {
             onSuccess()
         } else {
             index += 1
             input = ""
+            onAnswer(true)
         }
     }
 
@@ -72,15 +83,16 @@ fun TypingMission(alarmKey: Int, difficulty: Difficulty, low: Boolean, onTyping:
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = stringResource(R.string.typing_progress, index + 1, phrases.size),
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(4.dp))
         Text(
             text = "“${phrases[index]}”",
-            style = fitted(MaterialTheme.typography.titleLarge),
+            style = fitted(MaterialTheme.typography.headlineSmall),
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(if (low) 8.dp else 20.dp))
+        Spacer(Modifier.height(if (low) 8.dp else 14.dp))
         OutlinedTextField(
             value = input,
             onValueChange = {
@@ -97,15 +109,15 @@ fun TypingMission(alarmKey: Int, difficulty: Difficulty, low: Boolean, onTyping:
             } else {
                 null
             },
+            shape = MaterialTheme.shapes.medium,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                errorContainerColor = MaterialTheme.colorScheme.surfaceBright,
+            ),
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = ::check,
-            enabled = input.isNotBlank(),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.mission_check))
-        }
+        Spacer(Modifier.height(12.dp))
+        BigButton(stringResource(R.string.mission_check), ::check, enabled = input.isNotBlank())
     }
 }

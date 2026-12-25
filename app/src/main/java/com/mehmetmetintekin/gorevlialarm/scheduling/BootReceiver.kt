@@ -13,7 +13,10 @@ import com.mehmetmetintekin.gorevlialarm.WakeCoachApp
 class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action in HANDLED_ACTIONS) WakeCoachApp.container(context).engine.restore()
+        if (intent.action !in HANDLED_ACTIONS) return
+        val container = WakeCoachApp.container(context)
+        container.engine.restore()
+        container.evening.start()
     }
 
     private companion object {

@@ -65,6 +65,7 @@ class RingingTest {
     @After
     fun silence() = onMainThread {
         container.engine.solved()
+        container.engine.wakeUpSeen()
         container.engine.delete(alarm.id)
     }
 
@@ -135,6 +136,8 @@ class RingingTest {
     fun solvingEndsItAndIsRemembered() {
         onMainThread { container.engine.solved() }
         assertNotNull(waitFor { if (AlarmRingService.ringingAlarmId == null) Unit else null })
+        assertNotNull("nobody said well done", front<RingActivity>())
+        onMainThread { container.engine.wakeUpSeen() }
         assertNotNull("the ring screen stayed", waitFor { if (front<RingActivity>() == null) Unit else null })
         val record = container.engine.history.value.first()
         assertEquals(alarm.id, record.alarmId)

@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -15,6 +14,7 @@ import com.mehmetmetintekin.gorevlialarm.R
 import com.mehmetmetintekin.gorevlialarm.WakeCoachApp
 import com.mehmetmetintekin.gorevlialarm.data.KeyValue
 import com.mehmetmetintekin.gorevlialarm.ring.RingActivity
+import com.mehmetmetintekin.gorevlialarm.ui.timeText
 import java.util.Date
 
 /** The real [Phone]: system alarms, the ringing service and notifications. */
@@ -85,8 +85,48 @@ class AndroidPhone(private val context: Context, private val state: KeyValue) : 
 
     override fun hideBreak() = notifications.cancel(BREAK_NOTIFICATION_ID)
 
-    private fun infoNotification(title: String, text: String) =
-        NotificationCompat.Builder(context, WakeCoachApp.INFO_CHANNEL_ID)
+    override fun showSnooze(alarmId: Int, until: Long) {
+        val up = PendingIntent.getActivity(
+            context,
+            SNOOZE_REQUEST_CODES + alarmId,
+            RingActivity.upIntent(context, alarmId),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        notifications.notify(
+            "snooze", alarmId,
+            infoNotification(
+                title = context.getString(R.string.snooze_title, timeText(until)),
+                text = context.getString(R.string.snooze_text),
+            ).setOngoing(true).setSilent(true).setContentIntent(up)
+                .addAction(0, context.getString(R.string.snooze_solve_now), up).build()
+        )
+    }
+
+    override fun hideSnooze(alarmId: Int) = notifications.cancel("snooze", alarmId)
+
+    override fun askAwake(until: Long) {
+        val yes = PendingIntent.getBroadcast(
+            context, 0, AlarmReceiver.awakeIntent(context),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        notifications.notify(
+            AWAKE_NOTIFICATION_ID,
+            infoNotification(
+                title = context.getString(R.string.awake_title),
+                text = context.getString(R.string.awake_text, timeText(until)),
+                channel = WakeCoachApp.CHECK_CHANNEL_ID,
+            ).setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(yes)
+                .addAction(0, context.getString(R.string.awake_yes), yes).build()
+        )
+    }
+
+    override fun hideAwake() = notifications.cancel(AWAKE_NOTIFICATION_ID)
+
+    private fun infoNotification(title: String, text: String, channel: String = WakeCoachApp.INFO_CHANNEL_ID) =
+        NotificationCompat.Builder(context, channel)
+            .setColor(context.getColor(R.color.coral))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setSmallIcon(R.drawable.ic_notification_alarm)
             .setContentTitle(title)
             .setContentText(text)
@@ -113,6 +153,9 @@ class AndroidPhone(private val context: Context, private val state: KeyValue) : 
         private const val MISSED_NOTIFICATION_ID = 2
         private const val FALLBACK_NOTIFICATION_ID = 3
         private const val BREAK_NOTIFICATION_ID = 4
+        private const val AWAKE_NOTIFICATION_ID = 6
+        /** Keeps these apart from the ring screen's own request code. */
+        private const val SNOOZE_REQUEST_CODES = 500_000
 
         /**
          * The notification of a ringing alarm. While the ring screen is in front it moves to a
@@ -128,6 +171,7 @@ class AndroidPhone(private val context: Context, private val state: KeyValue) : 
             val channel = if (onScreen) WakeCoachApp.QUIET_CHANNEL_ID else WakeCoachApp.ALARM_CHANNEL_ID
             return NotificationCompat.Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_notification_alarm)
+                .setColor(context.getColor(R.color.coral))
                 .setContentTitle(context.getString(R.string.ring_notification_title))
                 .setContentText(label?.takeIf { it.isNotBlank() } ?: context.getString(R.string.ring_notification_text))
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
