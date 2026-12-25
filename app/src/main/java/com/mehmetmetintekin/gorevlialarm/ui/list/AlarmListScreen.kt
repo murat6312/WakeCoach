@@ -1,6 +1,5 @@
 package com.mehmetmetintekin.gorevlialarm.ui.list
 
-import android.content.Intent
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,29 +31,25 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import com.mehmetmetintekin.gorevlialarm.AppContainer
 import com.mehmetmetintekin.gorevlialarm.R
 import com.mehmetmetintekin.gorevlialarm.data.Alarm
 import com.mehmetmetintekin.gorevlialarm.reliability.CheckStatus
 import com.mehmetmetintekin.gorevlialarm.reliability.ReliabilityCheck
 import com.mehmetmetintekin.gorevlialarm.reliability.ReliabilityChecker
+import com.mehmetmetintekin.gorevlialarm.reliability.bannerCheck
 import com.mehmetmetintekin.gorevlialarm.ui.checkLabel
+import com.mehmetmetintekin.gorevlialarm.ui.reliability.rememberChecks
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -67,26 +62,25 @@ fun AlarmListScreen(
     container: AppContainer,
     onAddAlarm: () -> Unit,
     onEditAlarm: (Int) -> Unit,
+    onOpenReliability: () -> Unit,
 ) {
     val saved by container.alarmStore.alarms.collectAsState()
     val alarms = saved.sortedWith(compareBy({ it.hour }, { it.minute }, { it.id }))
     val context = LocalContext.current
     val checker = remember { ReliabilityChecker(context.applicationContext) }
-    var checks by remember { mutableStateOf(checker.runChecks()) }
-    var showChecksDialog by remember { mutableStateOf(false) }
-
-    // Re-run reliability checks whenever the user returns from a settings screen.
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) checks = checker.runChecks()
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
+    val banner = bannerCheck(rememberChecks(checker, alarms), alarms)
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = {
+                    TextButton(onClick = onOpenReliability) {
+                        Text(stringResource(R.string.reliability_title))
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddAlarm) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_alarm))
@@ -99,8 +93,8 @@ fun AlarmListScreen(
                 .padding(padding)
                 .padding(horizontal = 16.dp),
         ) {
-            if (checks.any { it.status == CheckStatus.ACTION_NEEDED }) {
-                ReliabilityBanner(onFix = { showChecksDialog = true })
+            if (banner != null) {
+                ReliabilityBanner(banner, onFix = onOpenReliability)
                 Spacer(Modifier.height(12.dp))
             }
             if (alarms.isEmpty()) {
@@ -126,27 +120,18 @@ fun AlarmListScreen(
             }
         }
     }
-
-    if (showChecksDialog) {
-        ReliabilityDialog(
-            checks = checks,
-            onOpenSetting = { id ->
-                runCatching {
-                    context.startActivity(
-                        checker.settingsIntent(id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }
-            },
-            onDismiss = { showChecksDialog = false },
-        )
-    }
 }
 
+/** Red only for what really stops an alarm; a phone set to silence gets a calmer colour. */
 @Composable
-private fun ReliabilityBanner(onFix: () -> Unit) {
+private fun ReliabilityBanner(check: ReliabilityCheck, onFix: () -> Unit) {
+    val blocking = check.status == CheckStatus.BLOCKING
+    val colors = MaterialTheme.colorScheme
+    val content = if (blocking) colors.onErrorContainer else colors.onTertiaryContainer
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
+            containerColor = if (blocking) colors.errorContainer else colors.tertiaryContainer,
+            contentColor = content,
         ),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -154,57 +139,23 @@ private fun ReliabilityBanner(onFix: () -> Unit) {
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                Icons.Default.Warning,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onErrorContainer,
-            )
+            Icon(Icons.Default.Warning, contentDescription = null)
             Spacer(Modifier.width(10.dp))
             Text(
-                text = stringResource(R.string.reliability_banner),
+                text = stringResource(
+                    if (blocking) R.string.reliability_banner else checkLabel(check)
+                ),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onFix) {
+            TextButton(
+                onClick = onFix,
+                colors = ButtonDefaults.textButtonColors(contentColor = content),
+            ) {
                 Text(stringResource(R.string.reliability_fix))
             }
         }
     }
-}
-
-@Composable
-private fun ReliabilityDialog(
-    checks: List<ReliabilityCheck>,
-    onOpenSetting: (com.mehmetmetintekin.gorevlialarm.reliability.CheckId) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.reliability_dialog_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                checks.forEach { check ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = (if (check.status == CheckStatus.OK) "✅ " else "⚠️ ") +
-                                stringResource(checkLabel(check)),
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        if (check.status != CheckStatus.OK) {
-                            TextButton(onClick = { onOpenSetting(check.id) }) {
-                                Text(stringResource(R.string.reliability_open))
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
-        },
-    )
 }
 
 @Composable

@@ -10,14 +10,14 @@ class CheckLabelsTest {
 
     /** "Notifications allowed" next to a warning sign, while notifications are off, misleads. */
     @Test
-    fun aCheckThatNeedsActionDoesNotSayItIsFine() {
+    fun aCheckThatIsNotFineDoesNotSayItIsFine() {
         CheckId.entries
-            .filter { it != CheckId.OEM_AUTOSTART } // cannot be detected: one neutral "check it yourself" line
+            .filter { it != CheckId.PHONE_BRAND } // cannot be detected: one neutral line, never "OK"
             .forEach { id ->
                 assertNotEquals(
                     "$id shows the same text whether it is fine or not",
                     checkLabel(ReliabilityCheck(id, CheckStatus.OK)),
-                    checkLabel(ReliabilityCheck(id, CheckStatus.ACTION_NEEDED)),
+                    checkLabel(ReliabilityCheck(id, CheckStatus.BLOCKING)),
                 )
             }
     }

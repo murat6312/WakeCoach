@@ -15,6 +15,7 @@ import com.mehmetmetintekin.gorevlialarm.ring.RingActivity
 import com.mehmetmetintekin.gorevlialarm.ui.edit.AlarmEditScreen
 import com.mehmetmetintekin.gorevlialarm.ui.list.AlarmListScreen
 import com.mehmetmetintekin.gorevlialarm.ui.onboarding.OnboardingScreen
+import com.mehmetmetintekin.gorevlialarm.ui.reliability.ReliabilityScreen
 import com.mehmetmetintekin.gorevlialarm.ui.theme.WakeCoachTheme
 
 class MainActivity : ComponentActivity() {
@@ -57,7 +58,11 @@ private fun WakeCoachNavHost(container: AppContainer) {
                 container = container,
                 onAddAlarm = { navController.navigate("edit/-1") },
                 onEditAlarm = { id -> navController.navigate("edit/$id") },
+                onOpenReliability = { navController.navigate("reliability") },
             )
+        }
+        composable("reliability") {
+            ReliabilityScreen(container, onBack = { navController.popBackStack() })
         }
         composable(
             route = "edit/{alarmId}",

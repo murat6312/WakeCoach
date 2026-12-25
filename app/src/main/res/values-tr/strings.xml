@@ -48,9 +48,8 @@
     <string name="every_day">Her gün</string>
     <string name="reliability_banner">Bir ayar alarmının çalmasını engelleyebilir. Hemen düzelt.</string>
     <string name="reliability_fix">Düzelt</string>
-    <string name="reliability_dialog_title">Alarm güvenilirliği</string>
+    <string name="reliability_title">Çalacak mı?</string>
     <string name="reliability_open">Aç</string>
-    <string name="close">Kapat</string>
 
     <!-- Güvenilirlik kontrolleri -->
     <string name="check_notifications">Bildirimlere izin verildi</string>
@@ -59,10 +58,67 @@
     <string name="check_full_screen_off">Tam ekran alarma izin yok</string>
     <string name="check_exact_alarm">Kesin zamanlı alarmlara izin verildi</string>
     <string name="check_exact_alarm_off">Kesin zamanlı alarmlara izin yok</string>
-    <string name="check_battery">Pil optimizasyonu kapalı</string>
-    <string name="check_battery_off">Pil optimizasyonu açık</string>
-    <string name="check_oem_autostart">Üretici pil ayarları</string>
-    <string name="oem_hint">Telefon markan arka plan uygulamalarını agresif şekilde kapatıyor. Lütfen telefon ayarlarından WakeCoach için \"Otomatik başlatma\"yı aç ve pil sınırlamalarını kaldır.</string>
+    <string name="check_battery">Pil kısıtlaması yok</string>
+    <string name="check_battery_off">Pil kısıtlaması açık</string>
+    <string name="check_dnd">Rahatsız Etmeyin modu alarmı susturmuyor</string>
+    <string name="check_dnd_off">Rahatsız Etmeyin modu alarmı susturuyor</string>
+    <string name="check_volume">Alarm sesi yeterli</string>
+    <string name="check_volume_off">Alarm sesi çok kısık</string>
+    <string name="check_phone_brand">Telefonunun kendi kısıtlamaları</string>
+    <string name="advice_notifications">Alarm çalar ama ekranı açılamaz.</string>
+    <string name="advice_full_screen">Telefon kilitliyken alarm ekranı açılmaz.</string>
+    <string name="advice_exact_alarm">Alarm geç çalabilir.</string>
+    <string name="advice_dnd">Alarmını duyamazsın. Rahatsız Etmeyin ayarlarında alarmlara izin ver.</string>
+    <string name="advice_volume">Alarmlarından biri maksimum sesle çalmıyor. Telefonun alarm sesini aç.</string>
+    <string name="advice_battery">Alarmın yine çalar. Kısıtlamayı kaldırırsan daha güvenli olur: listeden WakeCoach\'u bul.</string>
+    <string name="advice_phone_brand">Telefon bunları bize söylemiyor. Aşağıdaki adımları izle.</string>
+    <string name="brand_menu_note">Menü adları telefonun sürümüne göre biraz değişebilir.</string>
+    <string name="open_app_settings">Uygulama ayarlarını aç</string>
+    <string name="history_title">Son alarmların</string>
+    <string name="history_empty">Henüz çalan alarm yok. İlk alarmından sonra zamanında çalıp çalmadığını burada görürsün.</string>
+    <string name="history_summary">Zamanında çalan: %1$d / %2$d</string>
+    <string name="history_on_time">zamanında çaldı</string>
+    <string name="history_late">%1$d dk geç çaldı</string>
+    <string name="history_silent">çalmadı</string>
+    <string name="history_solved">görev çözüldü</string>
+    <string name="history_snoozed">ertelendi</string>
+    <string name="history_emergency">acil durduruldu</string>
+    <string name="history_timed_out">görev çözülmeden sustu</string>
+    <string name="history_replaced">yerini sonraki alarm aldı</string>
+    <string name="history_share">Bu kaydı paylaş</string>
+    <string-array name="steps_samsung">
+        <item>Ayarlar\'da Pil\'e, oradan Arka plan kullanım sınırları\'na gir.</item>
+        <item>WakeCoach uyku ya da derin uyku listesindeyse oradan çıkar.</item>
+        <item>WakeCoach\'u uykuya geçmeyen uygulamalara ekle.</item>
+        <item>Uygulama ayarlarında Pil\'e girip Kısıtlanmamış\'ı seç.</item>
+    </string-array>
+    <string-array name="steps_xiaomi">
+        <item>Uygulama ayarlarında Otomatik başlatma\'yı aç.</item>
+        <item>Pil tasarrufu\'na girip Kısıtlama yok\'u seç.</item>
+        <item>Diğer izinler\'e gir, Kilit ekranında göster\'e izin ver.</item>
+        <item>Aynı sayfada arka plandayken yeni pencere açmaya da izin ver.</item>
+    </string-array>
+    <string-array name="steps_oppo">
+        <item>Uygulama ayarlarında Pil kullanımı\'na gir.</item>
+        <item>Arka plan etkinliğine izin ver\'i aç.</item>
+        <item>Otomatik başlatmaya izin ver\'i aç.</item>
+        <item>Son uygulamalar ekranında WakeCoach\'un menüsünü açıp Kilitle\'ye dokun.</item>
+    </string-array>
+    <string-array name="steps_vivo">
+        <item>Ayarlar\'da Uygulamalar\'a, oradan Otomatik başlatma\'ya gir ve WakeCoach\'u aç.</item>
+        <item>Ayarlar\'da Pil\'e, oradan arka plan güç tüketimi yönetimine gir.</item>
+        <item>WakeCoach\'un arka planda pil kullanmasına izin ver.</item>
+    </string-array>
+    <string-array name="steps_huawei">
+        <item>Ayarlar\'da Pil\'e, oradan Uygulama başlatma\'ya gir.</item>
+        <item>WakeCoach için otomatik yönetimi kapat.</item>
+        <item>Açılan pencerede üç anahtarı da açık bırak: Otomatik başlatma, İkincil başlatma, Arka planda çalıştır.</item>
+    </string-array>
+    <string-array name="steps_tecno">
+        <item>Phone Master uygulamasını açıp otomatik başlatma yönetimini bul.</item>
+        <item>WakeCoach\'a izin ver.</item>
+        <item>Ayarlar\'da Pil\'e girip WakeCoach için güç tasarrufunu kapat.</item>
+    </string-array>
 
     <!-- Düzenleme ekranı -->
     <string name="edit_title_new">Yeni alarm</string>

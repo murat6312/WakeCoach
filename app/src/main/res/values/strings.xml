@@ -48,9 +48,8 @@
     <string name="every_day">Every day</string>
     <string name="reliability_banner">Something may stop your alarm from ringing. Fix it now.</string>
     <string name="reliability_fix">Fix</string>
-    <string name="reliability_dialog_title">Alarm reliability</string>
+    <string name="reliability_title">Will it ring?</string>
     <string name="reliability_open">Open</string>
-    <string name="close">Close</string>
 
     <!-- Reliability checks -->
     <string name="check_notifications">Notifications allowed</string>
@@ -59,10 +58,67 @@
     <string name="check_full_screen_off">Full-screen alarm not allowed</string>
     <string name="check_exact_alarm">Exact alarms allowed</string>
     <string name="check_exact_alarm_off">Exact alarms not allowed</string>
-    <string name="check_battery">Battery optimization disabled</string>
-    <string name="check_battery_off">Battery optimization is on</string>
-    <string name="check_oem_autostart">Manufacturer battery settings</string>
-    <string name="oem_hint">Your phone brand aggressively closes background apps. Please also enable \"Autostart\" and remove battery limits for WakeCoach in your phone settings.</string>
+    <string name="check_battery">No battery limits</string>
+    <string name="check_battery_off">Battery limits are on</string>
+    <string name="check_dnd">Do Not Disturb lets alarms through</string>
+    <string name="check_dnd_off">Do Not Disturb is silencing alarms</string>
+    <string name="check_volume">Alarm volume is fine</string>
+    <string name="check_volume_off">Alarm volume is very low</string>
+    <string name="check_phone_brand">Your phone\'s own limits</string>
+    <string name="advice_notifications">The alarm rings, but its screen can\'t open.</string>
+    <string name="advice_full_screen">The alarm screen won\'t open while the phone is locked.</string>
+    <string name="advice_exact_alarm">The alarm may ring late.</string>
+    <string name="advice_dnd">You won\'t hear your alarm. Allow alarms in the Do Not Disturb settings.</string>
+    <string name="advice_volume">One of your alarms doesn\'t use maximum volume. Turn up the alarm volume of the phone.</string>
+    <string name="advice_battery">Your alarm still rings. Removing the limit makes it safer: find WakeCoach in the list.</string>
+    <string name="advice_phone_brand">The phone doesn\'t tell us about these. Follow the steps below.</string>
+    <string name="brand_menu_note">Menu names can differ a little between versions.</string>
+    <string name="open_app_settings">Open app settings</string>
+    <string name="history_title">Your last alarms</string>
+    <string name="history_empty">Nothing has rung yet. After your first alarm you can see here whether it was on time.</string>
+    <string name="history_summary">On time: %1$d of %2$d</string>
+    <string name="history_on_time">rang on time</string>
+    <string name="history_late">rang %1$d min late</string>
+    <string name="history_silent">did not ring</string>
+    <string name="history_solved">mission solved</string>
+    <string name="history_snoozed">snoozed</string>
+    <string name="history_emergency">emergency stop</string>
+    <string name="history_timed_out">stopped unsolved</string>
+    <string name="history_replaced">the next alarm took over</string>
+    <string name="history_share">Share this record</string>
+    <string-array name="steps_samsung">
+        <item>In Settings, open Battery, then Background usage limits.</item>
+        <item>If WakeCoach is under Sleeping apps or Deep sleeping apps, remove it.</item>
+        <item>Add WakeCoach to Never sleeping apps.</item>
+        <item>In the app settings, open Battery and choose Unrestricted.</item>
+    </string-array>
+    <string-array name="steps_xiaomi">
+        <item>In the app settings, turn on Autostart.</item>
+        <item>Open Battery saver and choose No restrictions.</item>
+        <item>Open Other permissions and allow Show on Lock screen.</item>
+        <item>On the same page, allow opening new windows while running in the background.</item>
+    </string-array>
+    <string-array name="steps_oppo">
+        <item>In the app settings, open Battery usage.</item>
+        <item>Turn on Allow background activity.</item>
+        <item>Turn on Allow auto launch.</item>
+        <item>In recent apps, open the WakeCoach menu and tap Lock.</item>
+    </string-array>
+    <string-array name="steps_vivo">
+        <item>In Settings, open Apps, then Autostart, and turn on WakeCoach.</item>
+        <item>In Settings, open Battery, then Background power consumption management.</item>
+        <item>Allow WakeCoach to use the battery in the background.</item>
+    </string-array>
+    <string-array name="steps_huawei">
+        <item>In Settings, open Battery, then App launch.</item>
+        <item>Turn off automatic management for WakeCoach.</item>
+        <item>In the window that opens, leave all three switches on: Auto-launch, Secondary launch and Run in background.</item>
+    </string-array>
+    <string-array name="steps_tecno">
+        <item>Open the Phone Master app and find Auto-start management.</item>
+        <item>Allow WakeCoach.</item>
+        <item>In Settings, open Battery and turn off power saving for WakeCoach.</item>
+    </string-array>
 
     <!-- Edit screen -->
     <string name="edit_title_new">New alarm</string>
