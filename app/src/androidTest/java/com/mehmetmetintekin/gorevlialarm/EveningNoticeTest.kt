@@ -2,10 +2,8 @@ package com.mehmetmetintekin.gorevlialarm
 
 import android.app.Notification
 import android.app.NotificationManager
-import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import com.mehmetmetintekin.gorevlialarm.data.Alarm
 import com.mehmetmetintekin.gorevlialarm.data.Evening
 import com.mehmetmetintekin.gorevlialarm.scheduling.PATIENCE
@@ -17,6 +15,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.ZonedDateTime
@@ -26,6 +25,12 @@ import java.util.concurrent.TimeUnit
 /** The coach speaks up on the evening before an alarm, and stops when nobody listens. */
 @RunWith(AndroidJUnit4::class)
 class EveningNoticeTest {
+
+    companion object {
+        @BeforeClass
+        @JvmStatic
+        fun sameTimeZoneThroughout() = keepTheTimeZone()
+    }
 
     private val app = ApplicationProvider.getApplicationContext<WakeCoachApp>()
     private val container = WakeCoachApp.container(app)
@@ -92,9 +97,4 @@ class EveningNoticeTest {
     }
 
     private fun notice(): Notification? = notifications.activeNotifications.firstOrNull { it.id == 7 }?.notification
-
-    private fun shell(command: String) {
-        val out = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
-        ParcelFileDescriptor.AutoCloseInputStream(out).use { it.readBytes() }
-    }
 }

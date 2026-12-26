@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Another app that takes its time, see RingingTest.aBusyPhoneDoesNotHoldUpTheAlarm. -->
+        <receiver
+            android:name="com.mehmetmetintekin.gorevlialarm.SlowReceiver"
+            android:exported="true" />
+    </application>
+
+</manifest>

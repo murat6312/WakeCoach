@@ -28,14 +28,21 @@ class AlarmReceiver : BroadcastReceiver() {
         private const val ACTION_AWAKE = "com.mehmetmetintekin.gorevlialarm.AWAKE"
         private const val ACTION_EVENING = "com.mehmetmetintekin.gorevlialarm.EVENING"
 
-        /** "Yes, I am still awake." */
-        fun awakeIntent(context: Context): Intent = Intent(context, AlarmReceiver::class.java).setAction(ACTION_AWAKE)
+        /** "Yes, I am still awake." Said in the last second, it must not come after the alarm. */
+        fun awakeIntent(context: Context): Intent = urgent(context).setAction(ACTION_AWAKE)
 
         fun eveningIntent(context: Context): Intent = Intent(context, AlarmReceiver::class.java).setAction(ACTION_EVENING)
 
         fun intent(context: Context, kind: FireKind, alarmId: Int): Intent =
-            Intent(context, AlarmReceiver::class.java)
+            urgent(context)
                 .putExtra(EXTRA_ALARM_ID, alarmId)
                 .putExtra(EXTRA_KIND, kind.ordinal)
+
+        /**
+         * Without the flag it waits its turn behind the other apps' background work, for half a
+         * minute on a phone that has just been restarted. With it, [onReceive] has 10 seconds.
+         */
+        private fun urgent(context: Context): Intent =
+            Intent(context, AlarmReceiver::class.java).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
     }
 }

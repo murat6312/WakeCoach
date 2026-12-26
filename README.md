@@ -149,6 +149,7 @@ An alarm app is only useful if it rings. These are the mechanisms in the current
 | Mechanism | Where | What it protects against |
 |---|---|---|
 | `AlarmManager.setAlarmClock()` | `AndroidPhone` | Late or batched delivery in Doze. It also carries the right to start the ringing service from the background. |
+| The alarm's signal is marked as urgent (`FLAG_RECEIVER_FOREGROUND`) | `AlarmReceiver` | Waiting behind other apps. Older Android versions hand out background signals one by one; on an Android 9 phone that had just been restarted the alarm waited 10 seconds, others up to 26. |
 | `USE_EXACT_ALARM` (API 33+), `SCHEDULE_EXACT_ALARM` (API 31–32) | `AndroidManifest.xml` | Losing exact alarms. On Android 12, where the user can revoke the permission, the alarm falls back to an inexact one and the app says what to fix. |
 | One alarm list in device-protected storage, with a backup copy | `AlarmStore` | A restart overnight: the list is readable before the first unlock. There is no second copy to fall out of step. A damaged file falls back to the backup, and one unreadable alarm does not take the others with it. |
 | Everything is put back on restart, update, clock change and app open | `AlarmEngine.restore()` | Lost alarms and lost snoozes, including after a force stop or on a new phone. |
@@ -353,7 +354,7 @@ Instrumented tests live in `app/src/androidTest` and run on a connected device o
 .\gradlew.bat connectedDebugAndroidTest
 ```
 
-With several devices attached, set `ANDROID_SERIAL` to the one to use. Run them on an emulator, not on a phone you use: the tests add and remove an alarm in the app's own data.
+With several devices attached, set `ANDROID_SERIAL` to the one to use. Run them on an emulator, not on a phone you use: the tests add and remove an alarm in the app's own data, and they turn off the automatic time zone so that it cannot change halfway.
 
 | Test | What it checks |
 |---|---|
@@ -366,7 +367,7 @@ With several devices attached, set `ANDROID_SERIAL` to the one to use. Run them 
 | `RingLoudnessTest` (unit) | How loud each output is while solving, in a call and with headphones, and how a quiet start rises. |
 | `PhraseMatchTest` (unit) | Which typing mistakes are forgiven. |
 | `ReliabilityChecksTest`, `CheckLabelsTest` (unit) | What counts as blocking, a warning or advice; brand detection; a check that needs action never shows the same text as when it is fine. |
-| `RingingTest` | A real system alarm on the emulator: the mission opens and comes back when the app is opened, turning the phone keeps it, the volume cannot be turned down and is given back, also after total silence, vibration is marked as an alarm. |
+| `RingingTest` | A real system alarm on the emulator: it rings on time while another app holds up the background queue for 25 seconds, the mission opens and comes back when the app is opened, turning the phone keeps it, the volume cannot be turned down and is given back, also after total silence, vibration is marked as an alarm. |
 | `AlarmRegistrationTest` | Alarms missing from the system are registered again when the app is opened and after a restart. |
 | `StatusBarTest` | The status bar stays readable on both themes. |
 | `SetAlarmTest` | An alarm set by another app is found, checked and saved; every step of the phone brand guides has its picture. |

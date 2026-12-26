@@ -5,7 +5,6 @@ import android.app.UiAutomation
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Build
-import android.os.ParcelFileDescriptor
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ApplicationProvider
@@ -24,6 +23,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.ZonedDateTime
@@ -31,6 +31,12 @@ import java.time.ZonedDateTime
 /** A real system alarm on a real (emulated) phone, from the first sound to the last. */
 @RunWith(AndroidJUnit4::class)
 class RingingTest {
+
+    companion object {
+        @BeforeClass
+        @JvmStatic
+        fun sameTimeZoneThroughout() = keepTheTimeZone()
+    }
 
     private val app = ApplicationProvider.getApplicationContext<WakeCoachApp>()
     private val container = WakeCoachApp.container(app)
@@ -108,6 +114,18 @@ class RingingTest {
         assertEquals("the user's own volume did not come back", 3, waitForVolume(3))
     }
 
+    /**
+     * Up to Android 13 all apps share one queue for background broadcasts. After a restart or a new
+     * time zone it is full of other apps' work, and an alarm in it rings late.
+     */
+    @Test
+    fun aBusyPhoneDoesNotHoldUpTheAlarm() {
+        onMainThread { container.engine.solved() }
+        val slow = InstrumentationRegistry.getInstrumentation().context.packageName
+        app.sendBroadcast(Intent().setClassName(slow, SlowReceiver::class.java.name))
+        startAlarm()
+    }
+
     @Test
     fun turningThePhoneKeepsTheMission() {
         val before = waitFor { problemOnScreen() }
@@ -168,9 +186,4 @@ class RingingTest {
         }
         return found
     }
-
-    // Read to the end: closing the pipe early crashes the runner on Android 9.
-    private fun shell(command: String): String =
-        ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command))
-            .use { it.readBytes().decodeToString() }
 }

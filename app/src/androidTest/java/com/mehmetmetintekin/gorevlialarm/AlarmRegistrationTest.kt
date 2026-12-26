@@ -2,6 +2,7 @@ package com.mehmetmetintekin.gorevlialarm
 
 import android.app.AlarmManager
 import android.content.Intent
+import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -15,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.ZonedDateTime
@@ -27,6 +29,12 @@ import java.time.ZonedDateTime
  */
 @RunWith(AndroidJUnit4::class)
 class AlarmRegistrationTest {
+
+    companion object {
+        @BeforeClass
+        @JvmStatic
+        fun sameTimeZoneThroughout() = keepTheTimeZone()
+    }
 
     private val app = ApplicationProvider.getApplicationContext<WakeCoachApp>()
     private val container = WakeCoachApp.container(app)
@@ -72,6 +80,19 @@ class AlarmRegistrationTest {
     private fun ourNextAlarmClock(): AlarmManager.AlarmClockInfo? =
         alarmManager.nextAlarmClock?.takeIf { it.showIntent?.creatorPackage == app.packageName }
 }
+
+/**
+ * A freshly started emulator moves itself to another time zone while the tests run; an alarm made
+ * in the old one is then hours off. Call it before the first alarm is made.
+ */
+fun keepTheTimeZone() {
+    shell("settings put global auto_time_zone 0")
+}
+
+// Read to the end: closing the pipe early crashes the runner on Android 9.
+fun shell(command: String): String =
+    ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command))
+        .use { it.readBytes().decodeToString() }
 
 fun onMainThread(block: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
 
