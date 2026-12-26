@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -82,6 +83,8 @@ fun Coach(mood: CoachMood, look: CoachLook, modifier: Modifier = Modifier) {
     // The clock is read only while drawing: a frame repaints the coach, nothing is laid out again.
     Canvas(modifier.aspectRatio(WIDTH / HEIGHT)) {
         val unit = size.width / WIDTH
+        if (unit == 0f) return@Canvas // no room for him, on a small window with the keyboard open
+        parts.fit(unit)
         withTransform({
             scale(unit, unit, Offset.Zero)
             translate(LEFT, TOP)
@@ -89,14 +92,23 @@ fun Coach(mood: CoachMood, look: CoachLook, modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * His shapes in real pixels. Android 9 draws a path at the size it was written in and stretches the
+ * picture, which leaves soft edges; so the paths are stretched first and drawn as they are.
+ */
 private class CoachParts {
+    /** Pixels in one unit of the drawing. */
+    var unit = 1f
+        private set
+    private val toPixels = Matrix()
+    private val drawn = mutableListOf<Pair<Path, Path>>()
     val line = Path()
     val shoe = path("M-9 6V-4Q-8-10 0-10Q6-10 9-5Q20-3 23 6Z")
     val sole = path("M-10 4H24Q25 11 19 11H-6Q-11 11-10 4Z")
     val laces = path("M3-7L7-2M8-6L12-1")
     val horn = path("M132 58Q172 44 204 24Q222 92 204 160Q172 140 132 126Z")
     val hornShade = path("M132 110Q172 122 210 134Q208 149 204 160Q172 140 132 126Z")
-    val hornInside = Path().apply { addOval(oval(207f, 92f, 14.5f, 62f)) }
+    val hornInside = path(Path().apply { addOval(oval(207f, 92f, 14.5f, 62f)) })
     val body = path("M78 40Q112 32 140 46Q146 92 140 138Q110 152 74 146Q38 138 38 92Q38 48 78 40Z")
     val bodyShade = path("M30 112Q88 130 150 114V160H30Z")
     val collar = path("M134 45Q143 47 143 54Q148 92 143 130Q142 137 134 139Q143 92 134 45Z")
@@ -110,7 +122,33 @@ private class CoachParts {
     val leftEye = Path()
     val rightEye = Path()
 
-    private fun path(data: String) = PathParser().parsePathString(data).toPath()
+    private fun path(data: String) = path(PathParser().parsePathString(data).toPath())
+
+    private fun path(units: Path) = Path().also {
+        it.addPath(units)
+        drawn += units to it
+    }
+
+    /** Called before every frame; there is something to do only when his size has changed. */
+    fun fit(pixels: Float) {
+        if (pixels == unit) return
+        unit = pixels
+        toPixels.reset()
+        toPixels.scale(pixels, pixels)
+        drawn.forEach { (units, path) ->
+            path.rewind()
+            path.addPath(units)
+            path.transform(toPixels)
+        }
+    }
+
+    /** A shape that is different in every frame. */
+    inline fun moving(path: Path, shape: Path.() -> Unit): Path {
+        path.rewind()
+        path.shape()
+        path.transform(toPixels)
+        return path
+    }
 }
 
 private val Coral = Color(0xFFFF6B4A)
@@ -132,8 +170,19 @@ private fun oval(x: Float, y: Float, rx: Float, ry: Float) =
 private fun DrawScope.oval(color: Color, x: Float, y: Float, rx: Float, ry: Float, alpha: Float = 1f) =
     drawOval(color, Offset(x - rx, y - ry), Size(rx * 2, ry * 2), alpha)
 
-private fun DrawScope.stroke(path: Path, color: Color, width: Float, alpha: Float = 1f) =
-    drawPath(path, color, alpha, Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+private inline fun DrawScope.inPixels(parts: CoachParts, draw: DrawScope.() -> Unit) =
+    scale(1f / parts.unit, Offset.Zero, draw)
+
+private fun DrawScope.fill(parts: CoachParts, path: Path, color: Color, alpha: Float = 1f) =
+    inPixels(parts) { drawPath(path, color, alpha) }
+
+private fun DrawScope.stroke(parts: CoachParts, path: Path, color: Color, width: Float, alpha: Float = 1f) = inPixels(parts) {
+    drawPath(path, color, alpha, Stroke(width * parts.unit, cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+private inline fun DrawScope.inside(parts: CoachParts, path: Path, draw: DrawScope.() -> Unit) = inPixels(parts) {
+    clipPath(path) { scale(parts.unit, Offset.Zero, draw) }
+}
 
 private fun DrawScope.draw(pose: CoachPose, time: Float, look: CoachLook, parts: CoachParts) {
     val near = 1f + pose.jump / 90f
@@ -154,46 +203,48 @@ private fun DrawScope.draw(pose: CoachPose, time: Float, look: CoachLook, parts:
 
 private fun DrawScope.leg(hip: Float, foot: Offset, mirrored: Boolean, look: CoachLook, parts: CoachParts) {
     val knee = (hip + foot.x) / 2 + if (mirrored) -3f else 3f
-    parts.line.rewind()
-    parts.line.moveTo(hip, 150f)
-    parts.line.quadraticTo(knee, 186f, foot.x, 214f - foot.y)
-    stroke(parts.line, look.limbs, 10f)
+    val line = parts.moving(parts.line) {
+        moveTo(hip, 150f)
+        quadraticTo(knee, 186f, foot.x, 214f - foot.y)
+    }
+    stroke(parts, line, look.limbs, 10f)
     withTransform({
         translate(foot.x, 218f - foot.y)
         scale(if (mirrored) -1f else 1f, 1f, Offset.Zero)
     }) {
-        drawPath(parts.shoe, Color.White)
-        drawPath(parts.sole, Sky)
-        stroke(parts.laces, Coral, 2.4f)
+        fill(parts, parts.shoe, Color.White)
+        fill(parts, parts.sole, Sky)
+        stroke(parts, parts.laces, Coral, 2.4f)
     }
 }
 
 private fun DrawScope.arm(shoulder: Offset, elbow: Offset, hand: Offset, look: CoachLook, parts: CoachParts) {
-    parts.line.rewind()
-    parts.line.moveTo(shoulder.x, shoulder.y)
-    parts.line.quadraticTo(elbow.x, elbow.y, hand.x, hand.y)
-    stroke(parts.line, look.limbs, 10f)
+    val line = parts.moving(parts.line) {
+        moveTo(shoulder.x, shoulder.y)
+        quadraticTo(elbow.x, elbow.y, hand.x, hand.y)
+    }
+    stroke(parts, line, look.limbs, 10f)
     drawCircle(look.limbs, 9f, hand)
 }
 
 private fun DrawScope.head(pose: CoachPose, time: Float, look: CoachLook, parts: CoachParts) {
     if (pose.waves > 0f) soundWaves(pose.waves, time, parts)
     scale(pose.horn, pose.horn, Offset(136f, 92f)) {
-        drawPath(parts.horn, look.horn)
-        drawPath(parts.hornShade, look.hornShade)
+        fill(parts, parts.horn, look.horn)
+        fill(parts, parts.hornShade, look.hornShade)
         oval(look.hornRim, 206f, 92f, 20f, 70f)
-        drawPath(parts.hornInside, Maroon)
-        clipPath(parts.hornInside) {
+        fill(parts, parts.hornInside, Maroon)
+        inside(parts, parts.hornInside) {
             oval(MaroonDark, 200f, 92f, 10f, 48f)
             oval(Tongue, 208f, 146f - 26f * pose.shout, 10f, 30f)
         }
     }
-    drawPath(parts.body, Coral)
-    clipPath(parts.body) {
-        drawPath(parts.bodyShade, CoralDark)
+    fill(parts, parts.body, Coral)
+    inside(parts, parts.body) {
+        fill(parts, parts.bodyShade, CoralDark)
         rotate(-18f, Offset(74f, 56f)) { oval(CoralLight, 74f, 56f, 24f, 8f) }
     }
-    drawPath(parts.collar, Ink)
+    fill(parts, parts.collar, Ink)
     if (pose.cheeks > 0f) {
         oval(Blush, 60f, 106f, 8f, 5f, pose.cheeks * .55f)
         oval(Blush, 124f, 106f, 8f, 5f, pose.cheeks * .55f)
@@ -206,38 +257,38 @@ private fun DrawScope.head(pose: CoachPose, time: Float, look: CoachLook, parts:
     }
     if (pose.sweat > 0f) {
         val fall = (time / 1.6f) % 1f
-        translate(48f, 54f + fall * 26f) { drawPath(parts.drop, Sky, pose.sweat * sin(PI.toFloat() * fall)) }
+        translate(48f, 54f + fall * 26f) { fill(parts, parts.drop, Sky, pose.sweat * sin(PI.toFloat() * fall)) }
     }
     if (pose.nightCap > 0f) {
         val alpha = pose.nightCap
-        drawPath(parts.capBack, SkyDark, alpha)
-        drawPath(parts.cap, Sky, alpha)
+        fill(parts, parts.capBack, SkyDark, alpha)
+        fill(parts, parts.cap, Sky, alpha)
         drawCircle(Color.White, 9f, Offset(18f, 80f), alpha)
-        stroke(parts.capHem, Color.White, 9f, alpha)
+        stroke(parts, parts.capHem, Color.White, 9f, alpha)
     }
-    stroke(parts.cord, Ink, 4f)
+    stroke(parts, parts.cord, Ink, 4f)
     rotate(4f * swing(time, 1.3f) - pose.headTurn * .8f, Offset(92f, 140f)) {
-        drawPath(parts.whistle, Sky)
-        drawPath(parts.whistleTip, SkyDark)
+        fill(parts, parts.whistle, Sky)
+        fill(parts, parts.whistleTip, SkyDark)
         drawCircle(Ink, 4.4f, Offset(90f, 151f))
     }
 }
 
 private fun DrawScope.eye(x: Float, y: Float, pose: CoachPose, white: Path, parts: CoachParts) {
     if (pose.eyes > .12f) {
-        white.rewind()
-        white.addOval(oval(x, y, 13.5f, 17f * pose.eyes))
-        drawPath(white, Color.White)
-        clipPath(white) {
+        parts.moving(white) { addOval(oval(x, y, 13.5f, 17f * pose.eyes)) }
+        fill(parts, white, Color.White)
+        inside(parts, white) {
             val pupil = Offset(x, y) + pose.look
             drawCircle(Ink, 7.4f, pupil)
             drawCircle(Color.White, 2.3f, pupil + Offset(2.6f, -2.8f))
         }
     } else {
-        parts.line.rewind()
-        parts.line.moveTo(x - 12f, y + 4f * pose.smile)
-        parts.line.quadraticTo(x, y - 13f * pose.smile, x + 12f, y + 4f * pose.smile)
-        stroke(parts.line, Ink, 6f)
+        val line = parts.moving(parts.line) {
+            moveTo(x - 12f, y + 4f * pose.smile)
+            quadraticTo(x, y - 13f * pose.smile, x + 12f, y + 4f * pose.smile)
+        }
+        stroke(parts, line, Ink, 6f)
     }
 }
 
@@ -249,10 +300,11 @@ private fun DrawScope.soundWaves(alpha: Float, time: Float, parts: CoachParts) =
     val way = (time / .78f + i / 3f) % 1f
     val x = 222f + way * 16f
     val reach = 16f + way * 30f
-    parts.line.rewind()
-    parts.line.moveTo(x, 92f - reach)
-    parts.line.quadraticTo(x + reach * .55f, 92f, x, 92f + reach)
-    stroke(parts.line, Glow, 5f, alpha * sin(PI.toFloat() * way) * .9f)
+    val line = parts.moving(parts.line) {
+        moveTo(x, 92f - reach)
+        quadraticTo(x + reach * .55f, 92f, x, 92f + reach)
+    }
+    stroke(parts, line, Glow, 5f, alpha * sin(PI.toFloat() * way) * .9f)
 }
 
 private fun DrawScope.snore(alpha: Float, time: Float, parts: CoachParts) = repeat(3) { i ->
@@ -260,10 +312,11 @@ private fun DrawScope.snore(alpha: Float, time: Float, parts: CoachParts) = repe
     val half = (7f + way * 9f) / 2
     val x = 206f + way * 22f + 5f * swing(time, 2.1f, i / 3f)
     val y = 74f - way * 62f
-    parts.line.rewind()
-    parts.line.moveTo(x - half, y - half)
-    parts.line.lineTo(x + half, y - half)
-    parts.line.lineTo(x - half, y + half)
-    parts.line.lineTo(x + half, y + half)
-    stroke(parts.line, Glow, 3.6f, alpha * sin(PI.toFloat() * way))
+    val line = parts.moving(parts.line) {
+        moveTo(x - half, y - half)
+        lineTo(x + half, y - half)
+        lineTo(x - half, y + half)
+        lineTo(x + half, y + half)
+    }
+    stroke(parts, line, Glow, 3.6f, alpha * sin(PI.toFloat() * way))
 }
