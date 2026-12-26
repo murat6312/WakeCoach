@@ -12,12 +12,19 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /** The clock and battery in the status bar must stay readable on both themes. */
 @RunWith(AndroidJUnit4::class)
 class StatusBarTest {
+
+    companion object {
+        @BeforeClass
+        @JvmStatic
+        fun steady() = steadyPhone()
+    }
 
     @Before
     fun openOnTheList() = runBlocking {

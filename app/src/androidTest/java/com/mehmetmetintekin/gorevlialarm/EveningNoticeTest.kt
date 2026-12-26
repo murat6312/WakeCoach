@@ -29,7 +29,7 @@ class EveningNoticeTest {
     companion object {
         @BeforeClass
         @JvmStatic
-        fun sameTimeZoneThroughout() = keepTheTimeZone()
+        fun steady() = steadyPhone()
     }
 
     private val app = ApplicationProvider.getApplicationContext<WakeCoachApp>()

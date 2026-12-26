@@ -354,7 +354,9 @@ Instrumented tests live in `app/src/androidTest` and run on a connected device o
 .\gradlew.bat connectedDebugAndroidTest
 ```
 
-With several devices attached, set `ANDROID_SERIAL` to the one to use. Run them on an emulator, not on a phone you use: the tests add and remove an alarm in the app's own data, and they turn off the automatic time zone so that it cannot change halfway.
+With several devices attached, set `ANDROID_SERIAL` to the one to use. Run them on an emulator, not on a phone you use: the tests add and remove an alarm in the app's own data, and they turn off the automatic time zone and the animations and leave them off. (The coach never rests; on a slow emulator a test that waits for the screen to come to rest would wait for ever.)
+
+To judge how the app looks and moves on the Android 9 emulator, start it with `-gpu host -feature GLESDynamicVersion`. Without the second option it offers OpenGL ES 2.0 only: the coach then moves at about 10 frames a second and has soft edges, with it at about 55 and with sharp ones.
 
 | Test | What it checks |
 |---|---|

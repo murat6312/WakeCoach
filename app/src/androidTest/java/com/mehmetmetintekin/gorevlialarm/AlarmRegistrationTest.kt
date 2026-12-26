@@ -33,7 +33,7 @@ class AlarmRegistrationTest {
     companion object {
         @BeforeClass
         @JvmStatic
-        fun sameTimeZoneThroughout() = keepTheTimeZone()
+        fun steady() = steadyPhone()
     }
 
     private val app = ApplicationProvider.getApplicationContext<WakeCoachApp>()
@@ -81,12 +81,13 @@ class AlarmRegistrationTest {
         alarmManager.nextAlarmClock?.takeIf { it.showIntent?.creatorPackage == app.packageName }
 }
 
-/**
- * A freshly started emulator moves itself to another time zone while the tests run; an alarm made
- * in the old one is then hours off. Call it before the first alarm is made.
- */
-fun keepTheTimeZone() {
+/** Two phone settings the tests depend on. Call it before the first alarm is made. */
+fun steadyPhone() {
+    // A freshly started emulator moves itself to another time zone while the tests run; an alarm
+    // made in the old one is then hours off.
     shell("settings put global auto_time_zone 0")
+    // The coach never rests, and a test only goes on once the screen does: on a slow emulator never.
+    shell("settings put global animator_duration_scale 0")
 }
 
 // Read to the end: closing the pipe early crashes the runner on Android 9.
