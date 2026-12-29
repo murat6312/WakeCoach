@@ -5,6 +5,8 @@
 
 ---
 
+> **29 Aralık 2026:** Aşağıdaki sonuç temmuzdan kalma. "Bağıran koç pazarda yok" bilgisi artık doğru değil; yeni bakış 10. bölümde.
+
 ## SONUÇ: ŞARTLI GO ✅ (koşullar aşağıda)
 
 Kategori büyük, kanıtlanmış ve 2026'da bile yeni girişe açık — ama **orijinal konseptin
@@ -140,3 +142,45 @@ v2 = Swift + AlarmKit iOS uygulaması (iOS 26 penetrasyonu: tüm iPhone'ların %
    iOS v2 = Swift + AlarmKit, Android çekişe bağlı
 5. ✅ Hard paywall + RevenueCat; TikTok içerik planı lansmandan önce hazır
 6. ✅ Play kapalı testi geliştirmenin OLABİLDİĞİNCE erken aşamasında başlatılır (~3 haftalık saat)
+
+---
+
+## 10. Yeniden bakış (29 Aralık 2026)
+
+Proje sahibi "yayımlanmaya değer mi" diye sordu. Benzer uygulamaların Google Play sayfaları bugün okundu. İndirme sayısı, sayfanın içindeki kesin sayıdır ve bütün dünyayı kapsar.
+
+### Bağıran karakterli alarmlar: temmuzdaki boşluk doldu
+
+| Uygulama | Mağazaya çıkışı | İndirme | Ne yapıyor | Fiyat |
+|---|---|---|---|---|
+| Angry Rise | 4 Ağustos 2026 | 42 | 7 seslendirilmiş karakter, 5 öfke düzeyi, 6 dil (Türkçe yok), internetsiz, reklamsız, 2 karakter ücretsiz | Tek seferlik 1,99–2,99 $ |
+| Angry Alarm Clock | 18 Haziran 2026 | 88 | 2 karakter, erteledikçe kızıyor | Tek seferlik 1,99 $ |
+| Drill Sergeant Wake Up Alarm | 10 Temmuz 2026 | 195 | Çavuş bağırıyor, sözü yüksek sesle söyleyince ya da 3 soru çözünce susuyor | Reklamlı |
+| WakeYa | 4 Ağustos 2026 | 13.124 | Yapay zekâ ile canlı konuşma, 6 karakter (çavuş ve koç dahil), sayfasına göre 97 dilde görüşme; mağazada Türkçe adı var | 9,99–59,99 $ |
+| Toxic Coach | 13 Kasım 2026 | 13.453 | 4 karakter, görev bitmeden susmuyor (sallama, matematik, yazma, barkod, yürüme, fotoğraf) | Abonelik ya da tek ödeme, en çok 39,99 $ |
+
+Planladığımız ürünün (karakterli, internetsiz, reklamsız, tek ödemeli) en yakın benzeri Angry Rise. Yaklaşık beş ayda 42 kez indirilmiş.
+
+### Görevli alarmların geneli
+
+- Alarmy: 50 milyon+ indirme, 2,2 milyon değerlendirme.
+- Wayk: 13 Nisan 2026'dan beri 494.017.
+- Bakılan 19 uygulamanın 17'si 2026'da çıkmış. Bunların ortancası 535 indirme; dokuzu 1.000'in altında, sekizi 5.000'in üstünde. Örnek, mağaza aramasında öne çıkanlardan seçildi; hiç görünmeyenler sayılmadı, gerçek ortanca daha düşük olabilir.
+- CleverAlarm bütün görevleri ücretsiz veriyor.
+
+### Bizde olan ve olmayan
+
+- Var: çalışan alarm motoru, 3 görev, çizgi karakter, iki dil, internetsiz ve hesapsız kullanım.
+- Yok: koçun sesi. Bugün "koç" yalnız ekrandaki balonda yazıyla konuşuyor, hoparlörden melodi çalıyor. Seslendirme, kullanım izni ve kayıtlar yapılmadı.
+- Yok: gerçek telefonda deneme, iPhone sürümü.
+- Yılda 10–20 bin TL için kabaca 3.500–14.200 kurulum gerekiyor (denetim raporu, 199,99 TL ve %1–2 satın alma varsayımı).
+
+### Öneri: yayımlanmasın
+
+- Temmuzda GO diyen iki sebepten biri (bağıran koç kimsede yok) ortadan kalktı; öbürü (kısa video ile tanıtım) sürekli video çekmeyi gerektiriyor.
+- Ses denemesi tutsa bile sorun çözülmüyor: sesi zaten olan ve ucuz satılan Angry Rise bulunamıyor.
+- Kısa video olmadan yılda 10 bin TL'ye ulaşma olasılığı için tahmin %10–15. Bu bir yargıdır, ölçüm değildir.
+- Karşı görüş: Toxic Coach altı haftada 13 bin indirildi, yani fikre istek var. Nasıl tanıtıldığı bulunamadı.
+- Yeniden açmayı düşündürecek şey: düzenli kısa video çekecek birinin olması.
+
+Karar proje sahibinde.
