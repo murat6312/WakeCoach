@@ -8,7 +8,7 @@ A common way to oversleep is not sleeping through the alarm but switching it off
 
 The second focus is reliability. "My alarm didn't ring" is the top complaint in reviews of the leading challenge-alarm app. So a ringing alarm is saved on disk and survives a killed process, a restart and a locked phone; the app checks the settings that can silence it; and it keeps a record of the last 30 alarms, so whether it rang on time is a fact and not a guess. The planned signature feature is a recorded coach voice; in this version the Coach sound pack is still a placeholder tone.
 
-**Status:** v0.1.0 · Android only (Kotlin, Jetpack Compose) · pre-release, not yet available on Google Play.
+**Status:** v0.1.0 · Android only (Kotlin, Jetpack Compose) · development stopped on 29 December 2026, never released. The reasons are in [MARKET-RESEARCH.md](MARKET-RESEARCH.md), section 10 (Turkish). A 36-second walkthrough is in [docs/nasil-calisir](docs/nasil-calisir).
 
 ---
 

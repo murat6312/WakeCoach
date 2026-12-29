@@ -5,7 +5,7 @@
 
 ---
 
-> **29 Aralık 2026:** Aşağıdaki sonuç temmuzdan kalma. "Bağıran koç pazarda yok" bilgisi artık doğru değil; yeni bakış 10. bölümde.
+> **29 Aralık 2026:** **Karar: yayımlanmayacak, çalışmalar durduruldu.** Aşağıdaki sonuç temmuzdan kalma. "Bağıran koç pazarda yok" bilgisi artık doğru değil; yeni bakış 10. bölümde.
 
 ## SONUÇ: ŞARTLI GO ✅ (koşullar aşağıda)
 
@@ -183,4 +183,4 @@ Planladığımız ürünün (karakterli, internetsiz, reklamsız, tek ödemeli) 
 - Karşı görüş: Toxic Coach altı haftada 13 bin indirildi, yani fikre istek var. Nasıl tanıtıldığı bulunamadı.
 - Yeniden açmayı düşündürecek şey: düzenli kısa video çekecek birinin olması.
 
-Karar proje sahibinde.
+**Karar (proje sahibi, 29 Aralık 2026): yayımlamaya değmez. Çalışmalar durduruldu.**
