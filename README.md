@@ -10,6 +10,11 @@ The second focus is reliability. "My alarm didn't ring" is the top complaint in 
 
 **Status:** v0.1.0 · Android only (Kotlin, Jetpack Compose) · development stopped on 29 December 2026, never released. The reasons are in [MARKET-RESEARCH.md](MARKET-RESEARCH.md), section 10 (Turkish). A 36-second walkthrough is in [docs/nasil-calisir](docs/nasil-calisir).
 
+<p align="center">
+  <a href="docs/nasil-calisir/nasil-calisir.mp4"><img src="docs/nasil-calisir/demo.webp" width="280" alt="The alarm rings, a wrong answer keeps it ringing, two right answers stop it"/></a><br/>
+  <sub>The alarm rings, a wrong answer does not stop it, two right ones do. Click for the whole walkthrough (Turkish).</sub>
+</p>
+
 ---
 
 ## Screenshots
